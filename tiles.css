@@ -112,7 +112,7 @@ body.sc{position:fixed;inset:0;overflow:hidden}
   .paged .tiles{height:100%;padding:3px 8px 7px;touch-action:none}
   .paged .tiles .press{height:100%}
   body:not(.paged) .tiles .press{height:clamp(340px,calc(100dvh - 210px),620px)}
-  .ft3{border-radius:12px}.ft3 .pl{padding:8px 12px 10px}.ft3.bare .pl{padding:12px 16px}
+  .ft3{border-radius:12px}.ft3 .pl{padding:7px 11px 10px;gap:3px}.ft3 .mt{font-size:max(13px,min(.875rem,18px))}.ft3.bare .pl{padding:12px 16px}
 }
 /* the small "added / removed" message, also inside a panel */
 .toast{width:max-content;border-radius:14px}
@@ -124,4 +124,4 @@ dialog .toast{bottom:16px}
 .ft3 .keep[aria-pressed=true]{background:var(--lamp);color:var(--dk)}
 .ft3.wide .keep{right:auto;left:calc(var(--ph,42%) - 6px);transform:translateX(-100%)}
 .ft3.bare .mt{padding-right:80px}
-@media(max-width:859px){.ft3 .keep{top:6px;right:6px;width:32px;height:32px;padding:0}.ft3 .keep span{display:none}.ft3.bare .mt{padding-right:34px}.ft3.bare .mt time{display:none}}
+@media(max-width:859px){.ft3 .keep{top:6px;right:6px;width:30px;height:30px;padding:0}.ft3 .keep span{display:none}.ft3.bare .mt{padding-right:34px}.ft3.bare .mt time{display:none}}

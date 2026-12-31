@@ -51,34 +51,37 @@ const DSMALL={1:[[1,1,12,8]],2:[[1,1,7,8],[8,1,5,8]],3:[[1,1,6,8],[7,1,6,4],[7,5
 const BROAD=[[[1,1,6,5],[7,1,3,4],[10,1,3,3],[10,4,3,5],[7,5,3,4],[1,6,3,3],[4,6,3,3],[13,1,6,4],[13,5,3,4],[16,5,3,4]],[[7,4,6,5],[1,1,3,5],[4,1,3,3],[4,4,3,5],[1,6,3,3],[7,1,3,3],[10,1,3,3],[13,1,6,3],[13,4,3,5],[16,4,3,5]],[[7,1,6,6],[7,7,6,2],[1,1,3,4],[1,5,3,4],[4,1,3,3],[4,4,3,5],[13,1,3,5],[16,1,3,4],[13,6,3,3],[16,5,3,4]]];
 const spread=t=>t.map(([c,r,w,h])=>[(c-1)*1.5+1,r,w*1.5,h]), isBroad=w=>w>=1850;
 const BSMALL={...Object.fromEntries(Object.entries(DSMALL).map(([k,t])=>[k,spread(t)])),7:spread(DESK[0]),8:[[1,1,6,8],[7,1,6,4],[7,5,3,4],[10,5,3,4],[13,1,3,4],[16,1,3,4],[13,5,3,4],[16,5,3,4]],9:[[7,1,6,8],...BROAD[2].slice(2)]};
-const HAND=[[[1,1,4,6],[1,7,2,6],[3,7,2,6]],[[1,6,4,7],[1,1,2,5],[3,1,2,5]],[[1,1,4,7],[1,8,4,5]]], TALL=[[[1,1,4,5],[1,10,4,3],[1,6,2,4],[3,6,2,4]],[[1,4,4,5],[1,1,4,3],[1,9,2,4],[3,9,2,4]],[[1,1,4,5],[1,6,2,4],[3,6,2,4],[1,10,4,3]]];
-const DENSE=[[[1,1,4,4],[1,5,2,4],[3,5,2,4],[1,9,2,4],[3,9,2,4]],[[1,5,4,4],[1,1,2,4],[3,1,2,4],[1,9,2,4],[3,9,2,4]],TALL[0]]; // tall phones: five to a wall
+/* Phone walls. The photo is the point, so tiles are tall: three or four to a screen. */
+const HAND=[[[1,1,4,6],[1,7,2,6],[3,7,2,6]],[[1,7,4,6],[1,1,2,6],[3,1,2,6]]], QUAD=[[1,1,2,6],[3,1,2,6],[1,7,2,6],[3,7,2,6]], TALL=[HAND[0],QUAD,HAND[1]];
 const PAIR=[[[1,1,4,7],[1,8,4,5]],[[1,6,4,7],[1,1,4,5]]]; // small phones: two, and readable
 const big=()=>Math.max(1,set.size*.9)*(phone.matches&&root.dataset.font==='broad'?1.12:1); // large letters need fewer tiles
-const HSMALL={1:[[1,1,4,12]],2:[[1,1,4,6],[1,7,4,6]],3:[[1,1,4,6],[1,7,2,6],[3,7,2,6]],4:TALL[0]};
+const HSMALL={1:[[1,1,4,12]],2:[[1,1,4,6],[1,7,4,6]],3:[[1,1,4,6],[1,7,2,6],[3,7,2,6]],4:QUAD};
 
 function Wall(host,whole){
   let sig='', all=[], boards=[], n=0, press, boardEl, now=null, bx={w:0,h:0}, P=false, cols=12, rows=8, fl=null, drag=null, mx=0,my=0,tx=0,ty=0,last=0, wl=0, wt=0, on=null, raf=0;
   const kick=()=>{if(!raf) raf=requestAnimationFrame(t=>{raf=0; if(boardEl?.isConnected&&tick(t)) kick()})};
   const paged=()=>!whole&&body.classList.contains('paged');
   function deal(){
-    boards=[]; let i=0, b=0; const H=bx.h/big(), T=P?(H>590?DENSE:H>545?TALL:H>465?HAND:PAIR):bx.w<820?MID:isBroad(bx.w)?BROAD:DESK, S=P?HSMALL:isBroad(bx.w)?BSMALL:DSMALL;
+    boards=[]; let i=0, b=0; const H=bx.h/big(), T=P?(bx.w<330?PAIR:H>530?TALL:H>430?HAND:PAIR):bx.w<820?MID:isBroad(bx.w)?BROAD:DESK, S=P?HSMALL:isBroad(bx.w)?BSMALL:DSMALL;
     while(i<all.length){const left=all.length-i; let t=T[b%T.length]; if(left<t.length) t=S[left]||S[Math.max(...Object.keys(S))]; boards.push({t,x:all.slice(i,i+t.length)}); i+=t.length; b++}
   }
   function tile(it,[c,r,w,h],big){
-    let pic=picOf(it); const g={roomy:P?6:10,snug:P?5:7,tight:P?3:4}[set.gap]||7, cwid=(bx.w+g)/cols, rh=(bx.h+g)/rows, X=(c-1)*cwid, Y=(r-1)*rh, tw=w*cwid-g, th=h*rh-g, side=tw/th>(P?1.9:2.15)&&!!picOf(it), pad=P?24:32, mh=Math.max(12,fs(.94))*1.36+6;
-    const hi=fs(big?(P?1.625:clamp(tw/21/16,1.7,2.6)):P?1.1875:clamp(tw/15/16,1.2,1.625)), low=set.size<.9?Math.max(13,hi*.88):P?15.5:16.5, edge=()=>mh+(pic?P?20:28:P?26:36);
+    let pic=picOf(it); const g={roomy:P?6:10,snug:P?5:7,tight:P?3:4}[set.gap]||7, cwid=(bx.w+g)/cols, rh=(bx.h+g)/rows, X=(c-1)*cwid, Y=(r-1)*rh, tw=w*cwid-g, th=h*rh-g, side=tw/th>(P?1.9:2.15)&&!!picOf(it), pad=P?24:32, mh=P?Math.max(13,fs(.875))*1.2+3:Math.max(12,fs(.94))*1.36+6;
+    const hi=fs(big?(P?1.4375:clamp(tw/21/16,1.7,2.6)):P?1:clamp(tw/15/16,1.2,1.625)), low=set.size<.9?Math.max(13,hi*.88):P?Math.max(big?18:15,hi*.78):16.5, edge=()=>mh+(pic?P?18:28:P?26:36);
     const fit=(w,share)=>roomy(it[0].h,w,share.map(m=>th*m-edge()),hi*(pic?1:1.25),low,1.24);
-    let part=.58, f=side?fit(tw*part-pad,[1]):fit(tw-(pic?pad:P?32:42),pic?[th<230?.72:.62,.8,1]:[1]);
-    if(side&&f.z<fs(1.1)&&f.z<18){part=.7; f=fit(tw*part-pad,[1])}
-    if(pic&&!side&&th-f.h-edge()<54){pic=''; f=fit(tw-(P?32:42),[1])} // no room for a proper photo: the words get it all
-    return `<button class="ft3 ${paint(it)}${side?' wide':''}${pic?'':' bare'}${big?' big':''}${lit(it)?'':' seen'}" data-id="${it[0].id}" data-x="${(X+tw/2)/bx.w}" data-y="${(Y+th/2)/bx.h}" data-z="${big?14:((c*7+r*5)%3)*4}" style="left:${X}px;top:${Y}px;width:${tw}px;height:${th}px${side?`;--ph:${(1-part)*100}%`:''}">${pic?photo(it,Math.min(1300,(side?tw*.42:tw)*px())):''}<div class="pl"${side?` style="width:${part*100}%"`:''}>${meta(it,(side?tw*part:tw)<fs(it.length>2?22:18))}${head(it,f)}</div>${tileTag(it)}</button>`;
+    let part=P?.5:.58, f=side?fit(tw*part-pad,[1]):fit(tw-(pic?pad:P?32:42),!pic?[1]:P?[.36,.42,.48,.56,.64,.72]:[th<230?.72:.62,.8,1]); // on a phone the words get the smallest share they fit in
+    if(side&&(P?f.cut:f.z<fs(1.1)&&f.z<18)){part=P?.6:.7; f=fit(tw*part-pad,[1])}
+    if(pic&&!P&&!side&&th-f.h-edge()<54){pic=''; f=fit(tw-(P?32:42),[1])} // no room for a proper photo: the words get it all
+    return `<button class="ft3 ${paint(it)}${side?' wide':''}${pic?'':' bare'}${big?' big':''}${lit(it)?'':' seen'}" data-id="${it[0].id}" data-x="${(X+tw/2)/bx.w}" data-y="${(Y+th/2)/bx.h}" data-z="${big?14:((c*7+r*5)%3)*4}" style="left:${X}px;top:${Y}px;width:${tw}px;height:${th}px${side?`;--ph:${(1-part)*100}%`:''}">${pic?photo(it,Math.min(1300,Math.max(side?tw*(1-part):tw,(side?th:th-f.h-edge())*1.6)*px())):''}<div class="pl"${side?` style="width:${part*100}%"`:''}>${meta(it,(side?tw*part:tw)<fs(it.length>2?22:18))}${head(it,f)}</div>${tileTag(it)}</button>`;
   }
   function layer(i){
-    const b=boards[i], e=document.createElement('div'); e.className='sheet3'; const area=[...b.t].sort((p,q)=>q[2]*q[3]-p[2]*p[3]);
+    const e=document.createElement('div'); e.className='sheet3'; e.innerHTML=inside3(i); boardEl.append(e); return e;
+  }
+  function inside3(i){
+    const b=boards[i], area=[...b.t].sort((p,q)=>q[2]*q[3]-p[2]*p[3]);
     // the top story takes the biggest tile, longer headlines take the roomier ones
     const rest=b.x.slice(1).sort((p,q)=>q[0].h.length-p[0].h.length); let lead=b.x[0]; if(!picOf(lead)){const k=rest.findIndex(picOf); if(k>=0&&b.x.length>1){const x=rest[k]; rest[k]=lead; lead=x}}
-    e.innerHTML=[lead,...rest].map((it,k)=>tile(it,area[k],k===0)).join(''); boardEl.append(e); return e;
+    return [lead,...rest].map((it,k)=>tile(it,area[k],k===0&&!(P&&area[0][2]<4))).join('');
   }
   /* One number, 0 to 1, drives the whole wave: a finger can hold it halfway. */
   function wave(e,v,dir,coming){
@@ -96,7 +99,7 @@ function Wall(host,whole){
   function finish(ok){
     const f=fl; fl=null; if(ok){now.remove(); now=f.el; n=f.to; ready(n+1)} else f.el.remove(); rest(now); count();
   }
-  const ready=i=>boards[i]?.x.forEach(it=>{const u=picOf(it); if(u){const im=new Image(); im.referrerPolicy='no-referrer'; im.src=small(u,Math.min(1300,320*px()))}});
+  const ready=i=>{if(boards[i]) document.createElement('div').innerHTML=inside3(i)}; // photos start loading before the wall is shown
   function show(to,d){ // turn to a wall, by the shortest way
     if(!now||to===n) return; if(fl){fl.v=1; wave(now,1,fl.d,false); finish(true); if(to===n) return}
     now.classList.remove('rest'); fl={d,to,v:0,goal:1,el:layer(to)}; [...fl.el.children].forEach(t=>t.style.visibility='hidden');
