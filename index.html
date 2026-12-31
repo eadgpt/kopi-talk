@@ -187,6 +187,7 @@ dialog.see::-webkit-scrollbar{display:none}
 
 /* the font explorer */
 .see .open{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 8px 0 14px;border-radius:12px;background:var(--fill);font-size:min(1.0625rem,18px);font-weight:600}
+.see .open:disabled{background:none;color:var(--soft);cursor:default}
 .open svg{width:18px;height:18px}
 .see .sh h2{flex:1;font-size:min(1.25rem,22px);letter-spacing:0;line-height:1.15}
 .see .sh .icon:first-child{margin-left:-10px}
@@ -684,8 +685,8 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes pop{0%{transform:scale(.6)}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20261231233755">
-<link rel="stylesheet" href="reader.css?v=20261231233755">
+<link rel="stylesheet" href="tiles.css?v=20261231234311">
+<link rel="stylesheet" href="reader.css?v=20261231234311">
 </head>
 <body class="paint">
 <div id="app">
@@ -1100,6 +1101,7 @@ function status(){
   const old=(Date.now()/1000-data.made)/60;
   u.classList.toggle('late',offline||old>100);
   t.textContent=offline?'Offline, from '+clock(data.made):(old>1200?ago(data.made):(phone.matches?'':'Updated ')+clock(data.made));
+  t.style.display=''; if(phone.matches&&t.scrollWidth>t.clientWidth+1) t.style.display='none'; // no room for the whole time: just the arrow
 }
 function extra(){
   const e=$('#extra'); let h='';
@@ -1336,6 +1338,12 @@ function markOpened(ids){
   document.querySelectorAll('[data-ids]').forEach(r=>{if(r.dataset.ids.split(' ').some(i=>ids.includes(i))) r.classList.add('opened')});
   drawWall(); drawTopics();
 }
+/* Everything goes back to looking unread. Saved and hidden stories are not touched. */
+function unreadAll(){
+  const was=opened, seen=glimpsed, put2=(o,g)=>{opened=o; glimpsed=g; put('vd_open',o); put('vd_glimpse',g);
+    document.querySelectorAll('[data-ids]').forEach(r=>r.classList.toggle('opened',r.dataset.ids.split(' ').some(i=>o[i]))); render(); if(dlg.open) settings(true)};
+  put2({},{}); toast('All stories marked unread','Undo',()=>put2(was,seen));
+}
 const find=id=>data?.stories.find(s=>s.id===id)||saved.find(s=>s.id===id);
 function choose(ids){
   const x=ids.map(find).filter(Boolean);
@@ -1550,6 +1558,7 @@ function settings(stay){
     ${line('Your sites',`<button class="open" data-sites>${set.sites.length} on${NEXT}</button>`)}
     ${P?reading:`<div class="mini">${SITES.slice(1).map(([k])=>tagHTML({s:k})).join('')}</div>`}
     <div class="set tall"><label for="hide">${P?'Hide words':'Hide stories about'}</label><input id="hide" value="${esc(set.hide)}" placeholder="football, crypto" autocomplete="off" autocapitalize="off"><small id="hidn" style="padding-top:5px">${hid?`Hiding ${hid} now.`:P?'':'Put commas between words.'}</small></div>
+    ${(n=>line(n?`${n} already read`:'Already read',`<button class="open" data-unread style="padding:0 14px" data-tip="Bring back the full colour, as if you had not opened any of them"${Object.keys(opened).length?'>Mark all unread':' disabled>None yet'}</button>`))(data?items('all',true).filter(itOpened).length:0)}
     ${(n=>n?line(`${n} hidden by you`,'<button class="open" data-unhide style="padding:0 14px">Bring back</button>'):'')(data?data.stories.filter(s=>gone[s.id]).length:0)}
     <button class="pill" data-help>How this page works</button>
   </div></div>`;
@@ -1572,6 +1581,7 @@ function help(){
   <p><b>Hiding a story.</b> Open it and ${phone.matches?'tap':'click'} the crossed-out eye. To get hidden stories back, open Settings, then News.</p>
   <p><b>List</b> has five layouts of its own in Settings. ${phone.matches?'The names along the top pick a site. The number':'The coloured block picks a site and its number'} is how many new stories you haven’t opened.</p>
   ${phone.matches||set.wall!=='wide'?'':'<p><b>The small windows</b> <span class="lamps"><i></i><i></i><i></i><i></i></span> are that site’s stories from the last 2 days. Lit means you haven’t opened it. Dark means you have.</p>'}
+  <p><b>Stories you have read</b> turn faint. To make them all look unread again, open Settings, then News, then Mark all unread.</p>
   <p><b>New</b> means it arrived after your last visit. Clear New removes the marks. Being away for 30 minutes starts a new visit.</p>
   <p><b>On more than one site.</b> When your sites cover the same thing, they are joined into one. ${phone.matches?'Tap':'Click'} it to pick whose version to read. The matching is done by comparing words, so it can be wrong now and then.</p>
   <p><b>Save</b>${phone.matches?', the little ribbon,':''} on any story keeps it for later, even after it has left the list. Find them all under ${phone.matches?'the ribbon at the bottom':'Saved at the top'}. They are kept on this device. Your phone and computer keep separate lists.</p>
@@ -1598,6 +1608,7 @@ document.addEventListener('click',e=>{
   if(x=on('[data-topic]')) return pickTopic(x.dataset.topic);
   if(x=on('.bin')){const r=x.closest('[data-ids]'); return hide(r.dataset.ids.split(' '),r)}
   if(x=on('[data-hold]')){dlg.close(); const r=heldEl?.isConnected?heldEl:null; if(x.dataset.hold==='save') return r&&keep(r.querySelector('.keep')); return r&&hide(r.dataset.ids.split(' '),r)}
+  if(on('[data-unread]')) return unreadAll();
   if(on('[data-unhide]')){gone={}; put('vd_gone',gone); render(); return settings(true)}
   if(on('.rd')) return;
   if(x=on('.keep')) return keep(x);
@@ -1713,7 +1724,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20261231233755"></script>
-<script src="reader.js?v=20261231233755"></script>
+<script src="tiles.js?v=20261231234311"></script>
+<script src="reader.js?v=20261231234311"></script>
 </body>
 </html>
