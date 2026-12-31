@@ -197,6 +197,10 @@ def feed(site, *urls, skip=''):
     return out
 
 
+# Google also lists a site's archive pages. Those are not stories.
+JUNK = re.compile(r'\bArchives?\b.*\bPage \d+|^Page \d+\b|\bPage \d+ of \d+', re.I)
+
+
 def backup(site, domain):
     """If a site turns us away, take its headlines from Google News. No photos."""
     root = ET.fromstring(get('https://news.google.com/rss/search?q=site:%s+when:2d&hl=en-SG&gl=SG&ceid=SG:en' % domain).encode())
@@ -204,6 +208,8 @@ def backup(site, domain):
     for i in root.iter('item'):
         by = i.findtext('source') or ''
         title = re.sub(r'\s+-\s+' + re.escape(by) + r'$', '', i.findtext('title') or '')
+        if JUNK.search(title):
+            continue
         out.append(story(site, i.findtext('link'), title, parsedate_to_datetime(i.findtext('pubDate')).timestamp()))
     return out
 
@@ -450,7 +456,7 @@ def main():
                 old = o
         except Exception:
             pass
-    keep = {s['id']: s for s in old['stories']}
+    keep = {s['id']: s for s in old['stories'] if not ('news.google.com' in s['u'] and JUNK.search(s['h']))}
     sites = {}
     for key, name, read, domain in SITES:
         was = old['sites'].get(key, {})

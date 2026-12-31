@@ -51,26 +51,40 @@ const DSMALL={1:[[1,1,12,8]],2:[[1,1,7,8],[8,1,5,8]],3:[[1,1,6,8],[7,1,6,4],[7,5
 const BROAD=[[[1,1,6,5],[7,1,3,4],[10,1,3,3],[10,4,3,5],[7,5,3,4],[1,6,3,3],[4,6,3,3],[13,1,6,4],[13,5,3,4],[16,5,3,4]],[[7,4,6,5],[1,1,3,5],[4,1,3,3],[4,4,3,5],[1,6,3,3],[7,1,3,3],[10,1,3,3],[13,1,6,3],[13,4,3,5],[16,4,3,5]],[[7,1,6,6],[7,7,6,2],[1,1,3,4],[1,5,3,4],[4,1,3,3],[4,4,3,5],[13,1,3,5],[16,1,3,4],[13,6,3,3],[16,5,3,4]]];
 const spread=t=>t.map(([c,r,w,h])=>[(c-1)*1.5+1,r,w*1.5,h]), isBroad=w=>w>=1850;
 const BSMALL={...Object.fromEntries(Object.entries(DSMALL).map(([k,t])=>[k,spread(t)])),7:spread(DESK[0]),8:[[1,1,6,8],[7,1,6,4],[7,5,3,4],[10,5,3,4],[13,1,3,4],[16,1,3,4],[13,5,3,4],[16,5,3,4]],9:[[7,1,6,8],...BROAD[2].slice(2)]};
-/* Phone walls. The photo is the point, so tiles are tall: three or four to a screen. */
-const HAND=[[[1,1,4,6],[1,7,2,6],[3,7,2,6]],[[1,7,4,6],[1,1,2,6],[3,1,2,6]]], QUAD=[[1,1,2,6],[3,1,2,6],[1,7,2,6],[3,7,2,6]], TALL=[HAND[0],QUAD,HAND[1]];
-const PAIR=[[[1,1,4,7],[1,8,4,5]],[[1,6,4,7],[1,1,4,5]]]; // small phones: two, and readable
 const big=()=>Math.max(1,set.size*.9)*(phone.matches&&root.dataset.font==='broad'?1.12:1); // large letters need fewer tiles
-const HSMALL={1:[[1,1,4,12]],2:[[1,1,4,6],[1,7,4,6]],3:[[1,1,4,6],[1,7,2,6],[3,7,2,6]],4:QUAD};
 
 function Wall(host,whole){
   let sig='', all=[], boards=[], n=0, press, boardEl, now=null, bx={w:0,h:0}, P=false, cols=12, rows=8, fl=null, drag=null, mx=0,my=0,tx=0,ty=0,last=0, wl=0, wt=0, on=null, raf=0;
   const kick=()=>{if(!raf) raf=requestAnimationFrame(t=>{raf=0; if(boardEl?.isConnected&&tick(t)) kick()})};
   const paged=()=>!whole&&body.classList.contains('paged');
   function deal(){
-    boards=[]; let i=0, b=0; const H=bx.h/big(), T=P?(bx.w<330?PAIR:H>530?TALL:H>430?HAND:PAIR):bx.w<820?MID:isBroad(bx.w)?BROAD:DESK, S=P?HSMALL:isBroad(bx.w)?BSMALL:DSMALL;
+    boards=[]; let i=0, b=0; const H=bx.h/big(), T=bx.w<820?MID:isBroad(bx.w)?BROAD:DESK, S=isBroad(bx.w)?BSMALL:DSMALL;
+    if(P){const {top,rows:k}=shapes(), m=k+(top?1:0); for(;i<all.length;i+=m) boards.push({top,k,up:b++%2===1,x:all.slice(i,i+m)}); return}
     while(i<all.length){const left=all.length-i; let t=T[b%T.length]; if(left<t.length) t=S[left]||S[Math.max(...Object.keys(S))]; boards.push({t,x:all.slice(i,i+t.length)}); i+=t.length; b++}
   }
+  /* Phone walls. News photos are between 1.4 and 1.9 times as wide as they are tall, so the boxes are too: one photo across
+     the whole screen with its words under it, then rows with the photo beside the words. Short screens get rows only,
+     the narrowest get one story at a time. */
+  const gap=()=>({roomy:6,snug:5,tight:3})[set.gap]||5, words=()=>Math.max(13,fs(.875))*1.2+21, rowMin=()=>words()+5*1.24*Math.max(15,fs(.8));
+  function shapes(){
+    const g=gap(), lead=bx.w/1.65+words()+2.2*1.24*fs(1.4375), k=bx.w<340&&root.dataset.font==='broad'?0:Math.min(3,Math.floor((bx.h-lead+rowMin()*.12)/(rowMin()+g)));
+    return k>0?{top:true,rows:k}:bx.w<340?{top:true,rows:0}:{top:false,rows:Math.max(2,Math.round(bx.h/(Math.max(rowMin(),bx.w*.34)+g)))};
+  }
+  function phoneWall(b,lead){ // where each tile sits, in dots
+    const g=gap(), H=bx.h+g, n=b.x.length-(b.top?1:0), rh=(bx.h+g)/12, box=(y,h)=>[1,y/rh+1,4,(h+g)/rh]; let h0=0;
+    if(b.top) h0=Math.min(bx.w/1.6+words()+letters(lead[0].h,bx.w-22,2.3*1.24*fs(1.4375),fs(1.4375),Math.max(18,fs(1.1))).h, bx.h-b.k*(rowMin()*.92+g));
+    if(!b.k) return [box(0,bx.h)];
+    const each=Math.min((H-(b.top?h0+g:0))/b.k-g,b.top?Math.max(rowMin()*1.05,bx.w*.44):bx.w*.6), used=(b.top?h0+g:0)+n*(each+g)-g; if(b.top&&n===b.k) h0+=Math.max(0,bx.h-used); // what is left over goes to the big photo
+    const rows=[...Array(n)].map((_,i)=>i*(each+g)); if(!b.top) return rows.map(y=>box(y,each));
+    return b.up?[box(n*(each+g),h0),...rows.map(y=>box(y,each))]:[box(0,h0),...rows.map(y=>box(h0+g+y,each))];
+  }
   function tile(it,[c,r,w,h],big){
-    let pic=picOf(it); const g={roomy:P?6:10,snug:P?5:7,tight:P?3:4}[set.gap]||7, cwid=(bx.w+g)/cols, rh=(bx.h+g)/rows, X=(c-1)*cwid, Y=(r-1)*rh, tw=w*cwid-g, th=h*rh-g, side=tw/th>(P?1.9:2.15)&&!!picOf(it), pad=P?24:32, mh=P?Math.max(13,fs(.875))*1.2+3:Math.max(12,fs(.94))*1.36+6;
-    const hi=fs(big?(P?1.4375:clamp(tw/21/16,1.7,2.6)):P?1:clamp(tw/15/16,1.2,1.625)), low=set.size<.9?Math.max(13,hi*.88):P?Math.max(big?18:15,hi*.78):16.5, edge=()=>mh+(pic?P?18:28:P?26:36);
+    let pic=picOf(it); const g={roomy:P?6:10,snug:P?5:7,tight:P?3:4}[set.gap]||7, cwid=(bx.w+g)/cols, rh=(bx.h+g)/rows, X=(c-1)*cwid, Y=(r-1)*rh, tw=w*cwid-g, th=h*rh-g, side=tw/th>(P?1.6:2.15)&&!!picOf(it), pad=P?22:32, mh=P?Math.max(13,fs(.875))*1.2+3:Math.max(12,fs(.94))*1.36+6;
+    const hi=fs(big?(P?(th>tw*1.1?1.75:1.4375):clamp(tw/21/16,1.7,2.6)):P?1:clamp(tw/15/16,1.2,1.625)), low=set.size<.9?Math.max(13,hi*.88):P?Math.max(big?18:15,hi*.78):16.5, edge=()=>mh+(pic?P?18:28:P?26:36);
     const fit=(w,share)=>roomy(it[0].h,w,share.map(m=>th*m-edge()),hi*(pic?1:1.25),low,1.24);
-    let part=P?.5:.58, f=side?fit(tw*part-pad,[1]):fit(tw-(pic?pad:P?32:42),!pic?[1]:P?[.36,.42,.48,.56,.64,.72]:[th<230?.72:.62,.8,1]); // on a phone the words get the smallest share they fit in
-    if(side&&(P?f.cut:f.z<fs(1.1)&&f.z<18)){part=P?.6:.7; f=fit(tw*part-pad,[1])}
+    let part=P?1-clamp(th*1.55/tw,.44,.56):.58, f=side?fit(tw*part-pad,[1]):fit(tw-(pic?pad:P?32:42),!pic?[1]:P?[.36,.42,.48,.56,.64,.72].filter(m=>m>.7||th*(1-m)<tw/1.2):[th<230?.72:.62,.8,1]); // on a phone the words get the smallest share they fit in
+    if(side&&P) for(const m of [.56,.62,.68]) if(f.cut&&m>part){part=m; f=fit(tw*part-pad,[1])}
+    if(side&&!P&&f.z<fs(1.1)&&f.z<18){part=.7; f=fit(tw*part-pad,[1])}
     if(pic&&!P&&!side&&th-f.h-edge()<54){pic=''; f=fit(tw-(P?32:42),[1])} // no room for a proper photo: the words get it all
     return `<button class="ft3 ${paint(it)}${side?' wide':''}${pic?'':' bare'}${big?' big':''}${lit(it)?'':' seen'}" data-id="${it[0].id}" data-x="${(X+tw/2)/bx.w}" data-y="${(Y+th/2)/bx.h}" data-z="${big?14:((c*7+r*5)%3)*4}" style="left:${X}px;top:${Y}px;width:${tw}px;height:${th}px${side?`;--ph:${(1-part)*100}%`:''}">${pic?photo(it,Math.min(1300,Math.max(side?tw*(1-part):tw,(side?th:th-f.h-edge())*1.6)*px())):''}<div class="pl"${side?` style="width:${part*100}%"`:''}>${meta(it,(side?tw*part:tw)<fs(it.length>2?22:18))}${head(it,f)}</div>${tileTag(it)}</button>`;
   }
@@ -78,10 +92,11 @@ function Wall(host,whole){
     const e=document.createElement('div'); e.className='sheet3'; e.innerHTML=inside3(i); boardEl.append(e); return e;
   }
   function inside3(i){
-    const b=boards[i], area=[...b.t].sort((p,q)=>q[2]*q[3]-p[2]*p[3]);
+    const b=boards[i];
     // the top story takes the biggest tile, longer headlines take the roomier ones
     const rest=b.x.slice(1).sort((p,q)=>q[0].h.length-p[0].h.length); let lead=b.x[0]; if(!picOf(lead)){const k=rest.findIndex(picOf); if(k>=0&&b.x.length>1){const x=rest[k]; rest[k]=lead; lead=x}}
-    return [lead,...rest].map((it,k)=>tile(it,area[k],k===0&&!(P&&area[0][2]<4))).join('');
+    const area=P?phoneWall(b,lead):[...b.t].sort((p,q)=>q[2]*q[3]-p[2]*p[3]);
+    return [lead,...rest].map((it,k)=>tile(it,area[k],k===0&&(!P||b.top))).join('');
   }
   /* One number, 0 to 1, drives the whole wave: a finger can hold it halfway. */
   function wave(e,v,dir,coming){
@@ -169,9 +184,9 @@ const page=Wall(scene,true), top=Wall(box,false);
 /* Which stories make the wall in the List view. The choice stays put while you read, so nothing jumps when you come back. */
 let kept='', keptIds=[];
 function pick(all){
-  const few=phone.matches?innerHeight/big()<720:$('#list').clientWidth<820, broad=isBroad($('#list').clientWidth), hrs=it=>(Date.now()/1000-when(it))/3600, key=[view,topic,set.sites,set.hide,data.updated,phone.matches,few,broad].join('|');
+  const few=!phone.matches&&$('#list').clientWidth<820, broad=isBroad($('#list').clientWidth), hrs=it=>(Date.now()/1000-when(it))/3600, key=[view,topic,set.sites,set.hide,data.updated,phone.matches,few,broad].join('|');
   if(key===kept){const x=keptIds.map(id=>all.find(it=>it.some(s=>s.id===id))).filter((x,i,a)=>x&&a.indexOf(x)===i); if(x.length>1) return x}
-  let best=all.filter(it=>picOf(it)&&hrs(it)<30&&!it.some(s=>opened[s.id])).sort((a,b)=>score(b)-score(a)); const most=(phone.matches?(few?[10,8,6,4]:[14,11,8,4]):few?[12,8,4,3]:[...(broad?[30]:[]),20,14,7,6,5,4,3]).find(k=>k<=best.length); if(!most) return null;
+  let best=all.filter(it=>picOf(it)&&hrs(it)<30&&!it.some(s=>opened[s.id])).sort((a,b)=>score(b)-score(a)); const most=(phone.matches?[12,6,4,3,2]:few?[12,8,4,3]:[...(broad?[30]:[]),20,14,7,6,5,4,3]).find(k=>k<=best.length); if(!most) return null;
   best=best.slice(0,most); kept=key; keptIds=best.map(it=>it[0].id); return best;
 }
 setInterval(()=>{ // turns by itself, but never while you are using it
