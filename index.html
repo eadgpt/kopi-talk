@@ -86,6 +86,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:
 .leaves{display:grid;place-items:center}
 .tag.from{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .pic{background:var(--fill);overflow:hidden;position:relative}
+.pic img{object-position:50% 20%} /* faces sit near the top of a photo */
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--out)}
 .tile{background:var(--c);color:var(--ci);display:grid;place-items:center;text-align:center;padding:.4rem;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
 .keep{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 11px 0 7px;border-radius:15px;background:var(--fill);color:var(--ink);font-size:max(12px,.9375rem);font-weight:600;line-height:1;white-space:nowrap;transition:background .15s}
@@ -388,7 +389,6 @@ dialog.see::-webkit-scrollbar{display:none}
   .row .tag,.row .new{font-size:max(12.5px,.875rem)}
   .row h3{grid-area:2/1;align-self:start;font-size:1.0625rem;line-height:var(--lh)}
   .row:not(.lead) .pic{grid-area:1/2/3/3;align-self:start;aspect-ratio:3/2;border-radius:9px}
-  .pic img,.ph img{object-position:50% 30%}
   .whole::before{content:"";position:absolute;inset:-26px;background:var(--same) center/cover;filter:blur(20px) brightness(.62)}
   .whole img{object-fit:contain;object-position:50% 50%}
   /* the Save ribbon sits on the photo; without a photo it ends the first line */
@@ -690,8 +690,8 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes pop{0%{transform:scale(.6)}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20270101013325">
-<link rel="stylesheet" href="reader.css?v=20270101013325">
+<link rel="stylesheet" href="tiles.css?v=20270101013540">
+<link rel="stylesheet" href="reader.css?v=20270101013540">
 </head>
 <body class="paint">
 <div id="app">
@@ -1134,7 +1134,7 @@ function extra(){
   const e=$('#extra'); let h='';
   const s=data&&data.sites[view];
   if(s&&s.note==='failed') h+=`<p class="note">${esc(FULL[view])} has not answered since ${esc(ago(s.ok).toLowerCase())}. These are its earlier stories.</p>`;
-  if(s&&s.note==='backup'&&!data.stories.some(x=>x.own&&x.s===view)) h+=`<p class="note">${esc(FULL[view])} came through Google News this time, so some photos are missing.</p>`;
+  if(s&&s.note==='backup'&&data.stories.some(x=>x.s===view&&x.u.includes('//news.google.com/'))) h+=`<p class="note">${esc(FULL[view])} came through Google News this time, so some photos are missing.</p>`;
   if(view==='search'){
     if($('#q')) return;
     h+=`<form class="find" role="search"><label class="vh" for="q">Search headlines</label><input id="q" type="search" placeholder="Search the last 2 days" autocomplete="off" enterkeyhint="search" value="${esc(q)}"><button type="button" class="icon" id="qx" aria-label="Close search">${XX}</button></form>`;
@@ -1752,7 +1752,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20270101013325"></script>
-<script src="reader.js?v=20270101013325"></script>
+<script src="tiles.js?v=20270101013540"></script>
+<script src="reader.js?v=20270101013540"></script>
 </body>
 </html>
