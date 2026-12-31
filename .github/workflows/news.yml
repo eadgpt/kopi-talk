@@ -1,0 +1,36 @@
+# Paste copy of .github/workflows/news.yml
+name: Gather headlines
+on:
+  schedule:
+    - cron: '7,37 * * * *'     # twice an hour; GitHub may start it a few minutes late
+  workflow_dispatch:            # "Run workflow" button for a manual run
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: news
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Bring back the last set of headlines
+        run: |
+          if git fetch --depth=1 origin data; then git show FETCH_HEAD:news.json > last.json || rm -f last.json; fi
+      - run: python collect.py last.json
+      - name: Save to the "data" branch as a single commit, so the repo never grows
+        run: |
+          mkdir out && cp news.json out/ && cd out
+          git init -q -b data
+          git config user.name "news bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add news.json && git commit -qm "Headlines"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+      - name: Stop GitHub pausing this after 60 quiet days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/news.yml/enable" || true
