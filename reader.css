@@ -1,0 +1,59 @@
+/* The reading panel: over the right side on a computer, the whole screen on a phone. */
+.rd{margin:0 0 0 auto;width:min(1000px,74vw);height:100dvh;max-width:none;max-height:none;overflow:hidden;background:var(--bg);box-shadow:var(--shade)}
+[data-motion] .rd[open]{animation:none}
+.rd::backdrop{background:rgb(22 24 28/.45)}
+.rd,.rdb,.rdb:focus-visible{outline:none}
+.rd>.in{height:100%;display:flex;flex-direction:column}
+.rdh{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 20px;border-bottom:1px solid var(--line)}
+.rdv{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.rdv>*{flex:none;background:var(--c);color:var(--ci);font-weight:600;font-size:max(13px,1rem);line-height:1;padding:.6em .75em}
+.rdv button{opacity:.62;transition:opacity .2s}
+.rdv button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -3px 0 var(--ci)}
+@media(hover:hover){.rdv button:hover{opacity:1}}
+.rdn{display:flex;align-items:center;gap:2px}
+.rdn .icon:disabled{opacity:.3}
+.rd .pill svg{width:18px;height:18px}
+.rdn .pill{margin:0 6px;min-height:40px}
+.rdb{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative;outline:none}
+.rdb.framed{overflow:hidden}
+.rdb iframe{position:absolute;inset:0;border:0;background:#fff;width:calc(100%/var(--z));height:calc(100%/var(--z));transform:scale(var(--z));transform-origin:0 0;opacity:0;transition:opacity .35s}
+.rdb iframe.in{opacity:1}
+.rt{max-width:46rem;margin:0 auto;padding:20px 28px 64px;font-size:1.1875rem;line-height:1.6;overflow-wrap:break-word}
+.rth img{display:block;width:100%;aspect-ratio:16/8.4;object-fit:cover;border-radius:14px;margin-bottom:16px;background:var(--fill)}
+.rtm{display:flex;gap:.6rem;color:var(--soft);font-size:1rem;line-height:1.3}
+.rt h1{font-size:clamp(1.5rem,2.6vw,2.25rem);line-height:1.2;letter-spacing:-.012em;font-weight:700;text-wrap:balance;margin:.35rem 0 1rem}
+.rtb>*+*{margin-top:1rem}
+.rtb h2,.rtb h3,.rtb h4{font-weight:700;line-height:1.25;text-wrap:balance;margin-top:1.7rem;font-size:1.25rem}
+.rtb h2{font-size:1.5rem}
+.rtb img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:10px}
+.rtb figure>*+*{margin-top:.4rem}
+.rtb figcaption{color:var(--soft);font-size:1rem;line-height:1.4}
+.rtb ul,.rtb ol{padding-left:1.4em}
+.rtb ul{list-style:disc}.rtb ol{list-style:decimal}
+.rtb li+li{margin-top:.4rem}
+.rtb a{color:var(--on);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.rtb a.vid{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 1rem;background:var(--fill);border-radius:12px;font-weight:600;text-decoration:none}
+.rtb blockquote{background:var(--fill);border-radius:12px;padding:.9rem 1.1rem}
+.rtb table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:1.0625rem;line-height:1.4}
+.rtb td,.rtb th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top}
+.rtb hr{border:0;border-top:1px solid var(--line)}
+.rtb .bone{height:1.1rem;border-radius:6px}.rtb .bone:last-child{width:62%}
+.rtf{color:var(--soft);font-size:1rem;margin-top:1.4rem}
+.rtf a{text-decoration:underline;text-underline-offset:.18em}
+.rt>.pill{margin-top:1.2rem;min-height:52px;border-radius:14px;padding:0 1.4rem;background:var(--on);color:var(--on-ink)}
+/* This story opens on its own site. */
+.out{width:15px;height:15px;flex:none;stroke-width:2.2;opacity:.8}
+@media(max-width:859px){
+  .rd{width:100vw;margin:0;padding:0}
+  .rdh{padding:env(safe-area-inset-top) 2px 0 12px}
+  .rdh .icon,.rdn .icon{width:42px;height:42px}
+  .rdh .icon svg,.rdn .icon svg{width:23px;height:23px}
+  .rdv{gap:4px}.rdv>*{font-size:max(13px,min(.875rem,17px));padding:.45em .65em;border-radius:6px}
+  .rdn{position:absolute;left:0;right:0;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding:1px 8px calc(1px + env(safe-area-inset-bottom))}
+  .rdn .pill{margin:0 0 0 auto;min-height:34px;padding:0 .8rem;border-radius:11px;font-size:max(14px,min(.9375rem,18px))}
+  .rdb{margin-bottom:calc(45px + env(safe-area-inset-bottom))}
+  .rt{padding:0 18px 28px;font-size:1.125rem;line-height:1.55}
+  .rt h1{font-size:1.4375rem;margin:.25rem 0 .75rem}
+  .rtm{font-size:max(13px,.875rem)}
+  .rth img{width:calc(100% + 36px);margin:0 -18px 14px;border-radius:0;aspect-ratio:16/9}
+}
