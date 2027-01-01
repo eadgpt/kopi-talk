@@ -1,28 +1,58 @@
 # Paste copy of .github/workflows/news.yml
+#
+# GitHub often skips timed starts (3 of 48 came on 1 Jan 2027), so each run starts the next one itself:
+# gather, wait 25 minutes, start again. The timed starts below only restart this if it ever stops.
+# The wait is the "pause" environment's wait timer (repo Settings > Environments > pause), which keeps
+# no machine busy. Without that timer the next run finds the news still fresh and stops: it can't race.
 name: Gather headlines
 on:
   schedule:
-    - cron: '7,37 * * * *'     # twice an hour; GitHub may start it a few minutes late
-  workflow_dispatch:            # "Run workflow" button for a manual run
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:            # "Run workflow" button: always gathers
+    inputs:
+      auto:
+        description: 'Leave this off. Runs set it when they start the next one.'
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: write
-concurrency:
-  group: news
 jobs:
   news:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: news
+    outputs:
+      go: ${{ steps.age.outputs.go }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - name: Bring back the last set of headlines
         run: |
           if git fetch --depth=1 origin data; then git show FETCH_HEAD:news.json > last.json || rm -f last.json; fi
-      - run: python collect.py last.json
+      - name: Is it time?
+        id: age
+        env:
+          WHY: ${{ github.event_name }}
+          AUTO: ${{ inputs.auto }}
+        run: |
+          AGE=$(python3 -c "import json,time; print(int((time.time()-json.load(open('last.json'))['made'])//60))" 2>/dev/null || echo 9999)
+          LIMIT=0                                   # started by hand
+          if [ "$WHY" = schedule ]; then LIMIT=40   # only when the usual half-hourly round has stopped
+          elif [ "$AUTO" = true ]; then LIMIT=18    # two rounds side by side: the later one stops here
+          fi
+          if [ "$AGE" -lt "$LIMIT" ]; then GO=no; else GO=yes; fi
+          echo "Last gathered $AGE minutes ago, limit $LIMIT: $GO"
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v6
+        if: steps.age.outputs.go == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Gather
+        if: steps.age.outputs.go == 'yes'
+        run: python collect.py last.json
       - name: Save to the "data" branch as a single commit, so the repo never grows
+        if: steps.age.outputs.go == 'yes'
         run: |
           mkdir out && cp news.json out/ && cd out
           git init -q -b data
@@ -31,6 +61,23 @@ jobs:
           git add news.json && git commit -qm "Headlines"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
       - name: Stop GitHub pausing this after 60 quiet days
+        if: steps.age.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/news.yml/enable" || true
+  again:                        # carries on even if one gathering failed
+    needs: news
+    if: ${{ !cancelled() && needs.news.result != 'cancelled' && needs.news.outputs.go != 'no' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pause          # waits 25 minutes before this job starts
+    steps:
+      - name: Start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in 1 2 3 4 5; do
+            gh workflow run news.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.ref_name }}" -f auto=true && exit 0
+            sleep 45
+          done
+          exit 1
