@@ -1,7 +1,7 @@
 // Keeps the page itself on the device, so it opens with no signal. Headlines come from
 // the network first; the page falls back to the last set it stored.
-const NAME = 'kopi-talk-20270101212325';
-const SHELL = ['./', 'tiles.css?v=20270101212325', 'tiles.js?v=20270101212325', 'reader.css?v=20270101212325', 'reader.js?v=20270101212325', 'manifest.json', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const NAME = 'kopi-talk-20270101220128';
+const SHELL = ['./', 'tiles.css?v=20270101220128', 'tiles.js?v=20270101220128', 'reader.css?v=20270101220128', 'reader.js?v=20270101220128', 'manifest.json', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(n => n !== NAME && /^(void-deck|kaypoh|kopi-talk)-/.test(n)).map(n => caches.delete(n))))

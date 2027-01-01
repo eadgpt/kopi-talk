@@ -700,8 +700,8 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes rise{0%{transform:translateY(10px);opacity:0}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20270101212325">
-<link rel="stylesheet" href="reader.css?v=20270101212325">
+<link rel="stylesheet" href="tiles.css?v=20270101220128">
+<link rel="stylesheet" href="reader.css?v=20270101220128">
 </head>
 <body class="paint">
 <div id="app">
@@ -1639,6 +1639,62 @@ async function addSite(text){
   storeOwn(got.m.k,got.x); set.mine=[...set.mine,got.m]; changeSites([...set.sites,got.m.k],got.m.n+' added'); if(data){blend(data); render()}
   if($('#newsite')){sitesPanel(); say(`${got.m.n} added, ${got.x.length} stories.${got.late?' It came through Google News, so no photos.':''}`)}
 }
+/* ---------- a copy of your settings ----------
+   One small text file with settings, sites and saved stories, for a new phone, another browser, or before the icon is removed. */
+const CHOICES={scene:['list','front'],start:['front','catch'],theme:['auto','light','dark'],thick:[0,1,2],size:[.75,.82,.9,1,1.15,1.3],read:['here','site'],move:['full','soft','off'],auto:[true,false],turn:[true,false],wall:['slim','wide','top'],top:['tiles','ring','one','off'],view:['list','cards','heads'],cols:[0,3,4,5,6,8],by:['time','site'],gap:['roomy','snug','tight']};
+let brought=null;
+function copyPanel(){
+  dlg.className='see'; dlg.setAttribute('aria-label','Copy of my settings');
+  dlg.innerHTML=top3('Copy of my settings','data-backnews')+`<div class="sb" style="display:block"><p class="say">This device remembers your choices by itself. Save a copy for a new phone or another browser, or before you remove the app’s icon. It holds your settings, sites and saved stories.</p>
+  <button class="pill go2" data-savecopy>Save a copy</button>${IOS?'<p class="say" style="padding-top:6px">Then pick “Save to Files”.</p>':''}<button class="pill" data-findcopy>Bring back a copy</button><input type="file" id="copyfile" class="vh" accept=".txt,text/plain" tabindex="-1" aria-hidden="true"></div>`;
+  if(!dlg.open) dlg.showModal(); dlg.scrollTop=0;
+}
+async function saveCopy(){
+  const keep={font:set.font,app:set.app,hide:set.hide,sites:set.sites,mine:set.mine}; for(const k in CHOICES) keep[k]=set[k];
+  const d=new Date(), two=n=>String(n).padStart(2,'0'), name=`Kopi Talk settings ${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.txt`;
+  const file=new File([JSON.stringify({kopi:1,at:Date.now(),set:keep,saved},null,1)],name,{type:'text/plain'});
+  if(IOS&&navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file]}); return toast('Copy made')}catch(e){if(e.name==='AbortError') return}
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
+  toast('Saved as “'+name+'”'+(IOS?'':' in your downloads'));
+}
+/* Takes only what it knows from the file, so a damaged or wrong file can't break the page. */
+function readCopy(text){
+  let d; try{d=JSON.parse(text)}catch(e){return null}
+  const f=d?.set; if(d?.kopi!==1||!f||typeof f!=='object') return null;
+  const out={}, list=x=>Array.isArray(x)?x.filter(Boolean):[], web=u=>typeof u==='string'&&/^https:\/\/\S+$/.test(u), str=(x,n)=>typeof x==='string'?x.slice(0,n):undefined;
+  for(const k in CHOICES) if(CHOICES[k].includes(f[k])) out[k]=f[k];
+  if(Object.hasOwn(FONTS,f.font)){out.font=f.font; if(FONTS[f.font].two&&out.thick>1) out.thick=1}
+  if(f.app==='here'||Object.hasOwn(APPS,f.app)) out.app=f.app;
+  if(typeof f.hide==='string') out.hide=f.hide.slice(0,500);
+  out.mine=list(f.mine).filter(m=>/^x\d{1,4}$/.test(m.k)&&web(m.o)&&typeof m.n==='string'&&(m.via==='wp'||['feed','google'].includes(m.via)&&web(m.feed))).map(m=>({k:m.k,o:m.o,n:m.n.slice(0,40),via:m.via,...(m.via==='wp'?{}:{feed:m.feed})}));
+  const known=new Set([...CAT.map(c=>c[0]),...out.mine.map(m=>m.k)]);
+  out.sites=[...new Set(list(f.sites))].filter(k=>known.has(k)); if(!out.sites.length) return null;
+  const kept=list(d.saved).filter(s=>/^[\w-]{1,24}$/.test(s.id)&&known.has(s.s)&&web(s.u)&&typeof s.h==='string'&&Number.isFinite(s.t)).map(s=>JSON.parse(JSON.stringify({id:s.id,s:s.s,u:s.u,h:str(s.h,400),t:s.t,sv:+s.sv||0,d:str(s.d,300),b:str(s.b,80),c:str(s.c,80),i:web(s.i)?s.i:undefined})));
+  return {at:+d.at||0,set:out,saved:kept};
+}
+async function openCopy(file){
+  brought=file.size<3e6?readCopy(await file.text()):null;
+  if(!brought) return toast('That isn’t a Kopi Talk copy. Look for a file called “Kopi Talk settings”.');
+  const n=brought.set.sites.length, m=brought.saved.length, when=brought.at?new Date(brought.at).toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'an unknown day';
+  sheet('Bring back this copy?',`<p class="say">From ${when}: ${n} ${n===1?'site':'sites'}${m?` and ${m} saved ${m===1?'story':'stories'}`:''}. Saved stories you already have here stay.</p><button class="pill go2" data-bring="all">Bring back everything</button><button class="pill" data-bring="sites">Only sites${m?' and saved stories':''}</button>`,'see');
+}
+function bringBack(all){
+  const c=brought, was={...set}, had=saved; brought=null; if(!c) return;
+  // A site typed in by hand may carry the same short code as a different one here: give it a new code.
+  const code={}, mine=[...set.mine];
+  for(const m of c.set.mine){
+    const same=mine.find(x=>x.o===m.o&&x.via===m.via&&x.feed===m.feed); if(same){code[m.k]=same.k; continue}
+    const k=mine.some(x=>x.k===m.k)?'x'+(1+Math.max(...mine.map(x=>+x.k.slice(1)))):m.k; code[m.k]=k; mine.push({...m,k});
+  }
+  const show=()=>{put('vd_saved',saved); useSites(); apply(); view='all'; topic=q=''; page=at=0; scrollTo(0,0); if(data){blend(data); render(true); ownNews(true)}};
+  if(all) Object.assign(set,c.set);
+  set.mine=mine; set.sites=c.set.sites.map(k=>code[k]||k);
+  saved=[...saved,...c.saved.filter(s=>!saved.some(x=>x.id===s.id)).map(s=>({...s,s:code[s.s]||s.s}))].sort((a,b)=>(b.sv||0)-(a.sv||0));
+  dlg.close(); show(); toast('Your copy is back','Undo',()=>{for(const k in set) delete set[k]; Object.assign(set,was); saved=had; show()});
+}
+dlg.addEventListener('change',e=>{if(e.target.id==='copyfile'&&e.target.files[0]){openCopy(e.target.files[0]); e.target.value=''}});
 let stab='layout';
 const TABS=[['layout','Layout'],['look','Look'],['news','News']];
 const line=(label,body,cls='')=>`<div class="set ${cls}"><span>${label}</span>${body}</div>`;
@@ -1675,6 +1731,7 @@ function settings(stay){
     <div class="set tall"><label for="hide">${P?'Hide words':'Hide stories about'}</label><input id="hide" value="${esc(set.hide)}" placeholder="football, crypto" autocomplete="off" autocapitalize="off"><small id="hidn" style="padding-top:5px">${hid?`Hiding ${hid} now.`:P?'':'Put commas between words.'}</small></div>
     ${(n=>line(n?`${n} already read`:'Already read',`<button class="open" data-unread style="padding:0 14px" data-tip="Bring back the full colour, as if you had not opened any of them"${Object.keys(opened).length?'>Mark all unread':' disabled>None yet'}</button>`))(data?items('all',true).filter(itOpened).length:0)}
     ${(n=>n?line(`${n} hidden by you`,'<button class="open" data-unhide style="padding:0 14px">Bring back</button>'):'')(data?data.stories.filter(s=>gone[s.id]).length:0)}
+    ${line('Copy of my settings',`<button class="open" data-copy data-tip="One small file with your settings, sites and saved stories">Save or bring back${NEXT}</button>`)}
     <button class="pill" data-help>How this page works</button>
   </div></div>`;
   tab(stab); if(!dlg.open){dlg.showModal(); calm()} dlg.scrollTop=stay?y:0;
@@ -1700,6 +1757,7 @@ function help(){
   <p><b>New</b> means it arrived after your last visit. Clear New removes the marks. Being away for 30 minutes starts a new visit.</p>
   <p><b>On more than one site.</b> When your sites cover the same thing, they are joined into one. ${phone.matches?'Tap':'Click'} it to pick whose version to read. The matching is done by comparing words, so it can be wrong now and then.</p>
   <p><b>Save</b>${phone.matches?', the little ribbon,':''} on any story keeps it for later, even after it has left the list. Find them all under ${phone.matches?'the ribbon at the bottom':'Saved at the top'}. They are kept on this device. Your phone and computer keep separate lists.</p>
+  <p><b>Copy of my settings.</b> Settings, News. Saves one small file with your settings, sites and saved stories, so you can bring them back on a new phone, in another browser, or after adding the app’s icon again.</p>
   <p><b>Reading here.</b> Some sites hand out their words, so you get a clean page in your own letters. Others let their real page open in the panel. A few allow neither: those carry a small arrow and open on their own site. Nothing you read is stored.</p>
   ${IOS?'<p><b>Ads.</b> Settings, News, Open stories in. Pick your usual browser and its ad blocker works on the stories. Stories that come as plain words have no ads, so they open here.</p>':''}
   <p><b>Google News</b> shows the general Singapore front page, not your own picks. It gives no photos, so they are looked up where the publisher can be matched.</p>
@@ -1748,6 +1806,10 @@ document.addEventListener('click',e=>{
   if(x=on('[data-app]')) return chooseApp(x.dataset.app);
   if(on('[data-apps]')) return pickApp();
   if(on('[data-sites]')) return sitesPanel();
+  if(on('[data-copy]')) return copyPanel();
+  if(on('[data-savecopy]')) return saveCopy();
+  if(on('[data-findcopy]')) return $('#copyfile').click();
+  if(x=on('[data-bring]')) return bringBack(x.dataset.bring==='all');
   if(on('[data-backnews]')){stab='news'; return settings(true)}
   if(x=on('[data-sitab]')){sitab=x.dataset.sitab; return sitesPanel()}
   if(x=on('[data-add]')){const k=x.dataset.add; changeSites([...set.sites,k],FULL[k]+' added'); return sitesPanel()}
@@ -1864,7 +1926,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20270101212325"></script>
-<script src="reader.js?v=20270101212325"></script>
+<script src="tiles.js?v=20270101220128"></script>
+<script src="reader.js?v=20270101220128"></script>
 </body>
 </html>
