@@ -20,6 +20,14 @@
 .srow small{display:block;font-weight:400;color:var(--soft);font-size:min(.9375rem,17px)}
 .srow .icon{width:44px;height:44px}.srow .icon svg{width:21px;height:21px}.srow .icon:disabled{opacity:.25;cursor:default}
 .srow .icon+.icon{margin-left:-8px}
+/* dragging a site by its three lines */
+.grip{position:relative;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip::after{content:"";position:absolute;inset:-5px 2px -5px -12px}
+.sorting{cursor:grabbing;-webkit-user-select:none;user-select:none}.sorting .grip{cursor:grabbing}
+.sorting .srow{transition:transform .2s var(--out)}
+.srow.up{position:relative;z-index:1}
+.srow.up::before{content:"";position:absolute;inset:0 -8px;z-index:-1;border-radius:12px;background:var(--press);box-shadow:var(--shade)}
+.sorting .srow.up:not(.drop){transition:none}
 .see .two{display:flex;margin-bottom:8px}
 .addr{display:flex;gap:8px;padding:2px 0 6px}
 .addr input{flex:1;min-width:0;height:46px;border:1.5px solid var(--soft);border-radius:12px;background:var(--bg);padding:0 12px;font-size:max(16px,min(1.0625rem,20px))}

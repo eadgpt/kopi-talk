@@ -699,8 +699,8 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes rise{0%{transform:translateY(10px);opacity:0}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20270101205452">
-<link rel="stylesheet" href="reader.css?v=20270101205452">
+<link rel="stylesheet" href="tiles.css?v=20270101210523">
+<link rel="stylesheet" href="reader.css?v=20270101210523">
 </head>
 <body class="paint">
 <div id="app">
@@ -1574,7 +1574,7 @@ addEventListener('scroll',tipHide,{passive:true,capture:true}); addEventListener
 let sitab='mine', finding=false;
 function sitesPanel(){
   const y=dlg.scrollTop, off=CAT.filter(c=>!onSites.has(c[0]));
-  const mine=set.sites.map((k,i)=>`<div class="srow"><span class="dot c-${k}"></span><a href="${safe(HOME[k])}" target="_blank" rel="noopener noreferrer">${esc(FULL[k])}<small>${data?.sites[k]?.ok?'Checked '+esc(ago(data.sites[k].ok).toLowerCase()):'Not gathered yet'}</small></a><button class="icon" data-up="${k}" data-tip="Move up the list" aria-label="Move ${esc(FULL[k])} up" ${i?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button><button class="icon" data-drop="${k}" data-tip="Take this site off. You can add it back" aria-label="Remove ${esc(FULL[k])}" ${set.sites.length>1?'':'disabled'}>${XX}</button></div>`).join('');
+  const mine=set.sites.map((k,i)=>`<div class="srow"><span class="dot c-${k}"></span><a href="${safe(HOME[k])}" target="_blank" rel="noopener noreferrer">${esc(FULL[k])}<small>${data?.sites[k]?.ok?'Checked '+esc(ago(data.sites[k].ok).toLowerCase()):'Not gathered yet'}</small></a><button class="icon grip" data-grip="${k}" data-tip="Drag up or down to change the order" aria-label="Move ${esc(FULL[k])}, ${i+1} of ${set.sites.length}. Use the up and down keys" ${set.sites.length>1?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg></button><button class="icon" data-drop="${k}" data-tip="Take this site off. You can add it back" aria-label="Remove ${esc(FULL[k])}" ${set.sites.length>1?'':'disabled'}>${XX}</button></div>`).join('');
   const groups=[...new Set(CAT.map(c=>c[5]))].map(g=>[g,off.filter(c=>c[5]===g)]).filter(g=>g[1].length);
   const add=`<form class="addr" id="addr"><label class="vh" for="newsite">Web address</label><input id="newsite" placeholder="Any address, like ricemedia.co" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"><button class="pill go2" ${finding?'disabled':''}>${finding?'Looking':'Add'}</button></form><p class="say" id="addsay">${off.length?'Or tap one of these:':'All the ready-made ones are on. You can still type any address.'}</p>
   ${groups.map(([g,x])=>`<b class="grp">${g}</b><div class="chips">${x.map(c=>`<button data-add="${c[0]}" class="c-${c[0]}">${esc(c[1])}</button>`).join('')}</div>`).join('')}`;
@@ -1587,6 +1587,47 @@ function changeSites(list,msg,undo){
   useSites(); put('vd_set',set); page=0; render(true);
   if(msg) toast(msg,'Undo',()=>{Object.assign(set,before); useSites(); put('vd_set',set); if(data) blend(data); render(true); if(dlg.open) sitesPanel()});
 }
+/* The order is changed by dragging a site by its three lines. The others make room as it passes. */
+let haul=null;
+function moveSite(k,to){const l=set.sites.filter(s=>s!==k); l.splice(to,0,k); if(l.join()!==set.sites.join()) changeSites(l)}
+function haulPlace(){
+  const {row,rows,box,i,gap}=haul, me=box[i], end=box[box.length-1];
+  const d=Math.max(box[0].t-me.t,Math.min(end.t+end.h-me.t-me.h,haul.now-haul.y+dlg.scrollTop-haul.top)), top=me.t+d, foot=top+me.h;
+  let to=i;
+  rows.forEach((r,n)=>{if(n===i) return; const mid=box[n].t+box[n].h/2, go=n<i&&top<mid?1:n>i&&foot>mid?-1:0; to-=go; r.style.transform=go?`translateY(${go*(me.h+gap)}px)`:''});
+  row.style.transform=`translateY(${d}px)`; if(to!==haul.to){haul.to=to; navigator.vibrate?.(6)}
+}
+function haulRun(){ // near the top or bottom edge the list scrolls along
+  if(!haul?.on) return; const b=dlg.getBoundingClientRect(), up=b.top+dlg.firstElementChild.offsetHeight+48-haul.now, down=haul.now-b.bottom+48;
+  if(up>0) dlg.scrollTop-=Math.min(12,1+up/5); else if(down>0) dlg.scrollTop+=Math.min(12,1+down/5);
+  haulPlace(); haul.raf=requestAnimationFrame(haulRun);
+}
+function haulEnd(keep){
+  const h=haul; cancelAnimationFrame(h.raf); if(!h.on||!h.row.isConnected){haul=null; return}
+  haulPlace(); h.on=false; dragged=true; const to=keep?h.to:h.i, me=h.box[h.i], spot=h.box[to];
+  if(!keep) h.rows.forEach(r=>r.style.transform='');
+  h.row.classList.add('drop'); h.row.style.transform=`translateY(${to>h.i?spot.t+spot.h-me.t-me.h:spot.t-me.t}px)`;
+  setTimeout(()=>{haul=null; const here=dlg.open&&h.row.isConnected; moveSite(h.k,to); if(here) sitesPanel()},root.dataset.motion==='off'?0:190);
+}
+dlg.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.grip'); if(!g||g.disabled||e.button||haul) return;
+  const row=g.closest('.srow'), rows=[...row.parentElement.querySelectorAll('.srow')], box=rows.map(r=>({t:r.offsetTop,h:r.offsetHeight})), i=rows.indexOf(row);
+  try{g.setPointerCapture(e.pointerId)}catch(x){}
+  haul={id:e.pointerId,k:g.dataset.grip,row,rows,box,i,to:i,gap:box[1].t-box[0].t-box[0].h,y:e.clientY,now:e.clientY,top:dlg.scrollTop,on:false};
+});
+dlg.addEventListener('pointermove',e=>{
+  if(!haul||e.pointerId!==haul.id) return; haul.now=e.clientY;
+  if(haul.on||haul.row.classList.contains('drop')||Math.abs(haul.now-haul.y)<4) return;
+  haul.on=true; haul.row.classList.add('up'); haul.row.parentElement.classList.add('sorting'); navigator.vibrate?.(12); haulRun();
+});
+dlg.addEventListener('pointerup',e=>{if(e.pointerId===haul?.id&&!haul.row.classList.contains('drop')){haul.now=e.clientY; haulEnd(true)}});
+dlg.addEventListener('pointercancel',e=>{if(e.pointerId===haul?.id&&!haul.row.classList.contains('drop')) haulEnd(false)});
+dlg.addEventListener('keydown',e=>{
+  if(haul?.on){if(e.key==='Escape'){e.preventDefault(); haulEnd(false)} return}
+  const k=e.target.closest?.('.grip')?.dataset.grip, n=set.sites.length, i=set.sites.indexOf(k), to={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:n-1}[e.key];
+  if(!k||to===undefined) return; e.preventDefault(); e.stopPropagation(); if(to<0||to>=n) return;
+  moveSite(k,to); sitesPanel(); const g=dlg.querySelector(`[data-grip="${k}"]`); g?.focus(); g?.scrollIntoView({block:'nearest'});
+});
 async function addSite(text){
   text=text.trim(); if(!text||finding) return; const say=t=>{const e=$('#addsay'); if(e) e.textContent=t};
   const host=text.replace(/^https?:\/\//i,'').replace(/^www\./i,'').split('/')[0].toLowerCase(), known=[...CAT.map(c=>[c[0],c[3],c[1]]),...set.mine.map(m=>[m.k,m.o,m.n])].find(c=>c[1].replace(/^https:\/\/(www\.)?/,'').split('/')[0]===host||c[2].toLowerCase()===text.toLowerCase());
@@ -1648,7 +1689,7 @@ function help(){
   sheet('How this page works',`<div class="help">
   <p><b>Top stories</b> sit on a wall of tiles. The more of your sites carry a story, the bigger its tile. ${phone.matches?'Swipe':'Drag, or use the arrows,'} to flip to the next wall. ${phone.matches?'After the last wall, the same swipe carries on into the list.':''}</p>
   <p><b>Front page</b> puts every story on tiles and fills the screen. ${phone.matches?'Switch to it in Settings.':'Switch with the buttons at the top, or press V.'}</p>
-  <p><b>Your sites.</b> Settings, News, Your sites. Tap one to add it, or type any address. Addresses you type yourself are read through rss2json.com when the site does not allow it directly.</p>
+  <p><b>Your sites.</b> Settings, News, Your sites. Tap one to add it, or type any address. Drag a site by its three lines to change the order. Addresses you type yourself are read through rss2json.com when the site does not allow it directly.</p>
   <p><b>Catch up</b> shows only what is new, one story at a time, biggest first. ${phone.matches?'Swipe sideways or tap Next.':'Click Next or use the arrow keys.'}</p>
   <p><b>Topics</b> are sorted by the words in each headline, so a few land in the wrong place. What fits nowhere goes under Everyday.</p>
   <p><b>Hiding a story.</b> Open it and ${phone.matches?'tap':'click'} the crossed-out eye. To get hidden stories back, open Settings, then News.</p>
@@ -1710,7 +1751,7 @@ document.addEventListener('click',e=>{
   if(x=on('[data-sitab]')){sitab=x.dataset.sitab; return sitesPanel()}
   if(x=on('[data-add]')){const k=x.dataset.add; changeSites([...set.sites,k],FULL[k]+' added'); return sitesPanel()}
   if(x=on('[data-drop]')){const k=x.dataset.drop, n=FULL[k]; changeSites(set.sites.filter(s=>s!==k),n+' removed'); return sitesPanel()}
-  if(x=on('[data-up]')){const l=[...set.sites], i=l.indexOf(x.dataset.up); [l[i-1],l[i]]=[l[i],l[i-1]]; changeSites(l); return sitesPanel()}
+  if(on('[data-grip]')) return toast(phone.matches?'Press the three lines and slide up or down.':'Drag the three lines up or down, or use the arrow keys.');
   if(on('[data-shut]')||t===dlg) return dlg.close();
   if(x=on('[data-spin]')) return spin(+x.dataset.spin);
   if(x=on('[data-dot]')) return spin(+x.dataset.dot-at);
@@ -1818,7 +1859,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20270101205452"></script>
-<script src="reader.js?v=20270101205452"></script>
+<script src="tiles.js?v=20270101210523"></script>
+<script src="reader.js?v=20270101210523"></script>
 </body>
 </html>
