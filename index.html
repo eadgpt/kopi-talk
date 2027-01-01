@@ -313,20 +313,16 @@ dialog.see::-webkit-scrollbar{display:none}
 
 /* ---------- phone: one screen, pages turn sideways ---------- */
 @media(max-width:859px){
+  :root{--low:max(0px,env(safe-area-inset-bottom) - 20px)} /* the bar may sit beside the iPhone's home line, never on it */
   body.paged{position:fixed;inset:0;overflow:hidden}
   #app{display:flex;flex-direction:column;min-height:100dvh}
   .paged #app{height:100%;min-height:0}
-  .bar{order:0;display:flex;align-items:center;gap:6px;padding:0 10px 0 14px;height:42px;flex:none}
-  .bar h1{font-size:min(1.3125rem,26px)}
-  .bar .upd{margin-left:auto;min-width:36px;min-height:42px;padding:0 6px;gap:5px;font-size:max(13px,min(.875rem,16px))}
-  .upd span{overflow:hidden;text-overflow:ellipsis}
-  .upd svg{width:17px;height:17px}
-  .cbar .catch{position:relative;display:flex;align-items:center;gap:5px;height:30px;padding:0 11px 0 8px;border-radius:15px;background:var(--lamp);color:var(--dk);font-size:max(13px,min(.9375rem,17px));font-weight:600;white-space:nowrap}
-  .cbar .catch:not(:has(svg)){background:var(--fill);color:var(--soft);padding:0 11px}
-  .cbar .catch::after{content:"";position:absolute;inset:-6px -4px}
-  .cbar .catch svg{width:15px;height:15px}
-  .cbar small{font-size:inherit;font-variant-numeric:tabular-nums}
-  /* one row: which site, which topic. Each opens a panel with every choice in view */
+  /* no title row: the name is on the app's icon. Catch up sits beside site and topic, the time sits in the bottom bar */
+  #app>.bar{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  #upd{min-width:36px;min-height:40px;padding:0 6px;gap:5px;font-size:max(13px,min(.875rem,16px))}
+  #upd span{overflow:hidden;text-overflow:ellipsis}
+  #upd svg{width:17px;height:17px}
+  /* one row: which site, which topic (each opens a panel with every choice in view) and Catch up */
   .wall{display:none}
   main{order:2;flex:1;min-height:0;display:flex;flex-direction:column}
   .extra{flex:none}
@@ -338,21 +334,26 @@ dialog.see::-webkit-scrollbar{display:none}
   .find:focus-within{outline:2px solid var(--on)}
   .find .icon{width:40px;height:36px}
   .find .icon svg{width:20px;height:20px}
-  .topics{gap:6px;padding:1px 10px 7px;order:0}
+  .topics{gap:6px;padding:5px 10px 6px;order:0;position:relative;z-index:2} /* tiles turn behind it */
   .topics button,.sc .topics button{flex:0 1 auto;min-width:0;height:max(34px,min(2.125rem,42px));min-height:0;padding:0 10px 0 12px;gap:7px;border-radius:10px;background:var(--fill);box-shadow:none;color:var(--ink);font-size:max(14px,min(.9375rem,18px,4.3vw));font-weight:600}
-  .topics .pk{flex:1 1 auto!important}
+  .topics .pk.pk{flex:1 1 auto!important;gap:5px;padding:0 8px 0 11px}
   .topics .pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .topics .pk small{font-size:inherit;font-weight:500}
   .topics .pk svg{width:16px;height:16px;margin-left:auto;flex:none;opacity:.75}
   .topics .pk.on,.sc .topics .pk.on{background:var(--c);color:var(--ci)}
   .topics .pk.on small{color:inherit}
+  #topics .catch{flex:none;gap:4px;padding:0 10px 0 7px;color:var(--dk)}
+  .topics.t1 .pk small,.topics.t2 .catch:has(svg) span{display:none}
+  #topics .catch svg{width:15px;height:15px}
+  #topics .catch:not(:has(svg)){background:var(--fill)!important;color:var(--soft);padding:0 11px}
   .bin{display:none!important}
   [data-ids]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   [data-ids] .go{-webkit-user-drag:none}
   .lifted{transform:perspective(900px) translateZ(40px) rotateX(4deg);transition:transform .25s var(--out)}
   #list{flex:1;min-height:0;position:relative}
-  .tools{order:3;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px env(safe-area-inset-bottom) 10px;border-top:1px solid var(--line);background:var(--bg);position:sticky;bottom:0;z-index:var(--z-bar)}
+  .tools{order:3;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px var(--low) 8px;border-top:1px solid var(--line);background:var(--bg);position:sticky;bottom:0;z-index:var(--z-bar)}
   .tools>div{display:flex;align-items:center}
+  .tools>.left{flex:1;min-width:0}
   .turn{display:flex;align-items:center}
   body:not(.paged):not(.sc) .turn{display:none}
   #utop{display:flex;align-items:center;gap:6px;height:max(32px,min(2rem,38px));padding:0 14px 0 10px;border-radius:10px;background:var(--fill);font-size:max(14px,min(.9375rem,17px));font-weight:600;position:relative;animation:rise .25s var(--out)}
@@ -360,7 +361,7 @@ dialog.see::-webkit-scrollbar{display:none}
   #utop svg{width:18px;height:18px}
   :is(.paged,.sc) #utop{margin-left:6px;padding:0 9px}
   :is(.paged,.sc) #utop span{display:none}
-  .tools .icon{width:42px;height:44px}
+  .tools .icon{width:42px;height:40px}
   .tools .icon svg{width:23px;height:23px}
   .tools .icon[aria-pressed=true]{background:none;color:var(--on)}
   .turn .icon{position:relative;height:30px;border-radius:10px;background:var(--fill)}
@@ -369,7 +370,7 @@ dialog.see::-webkit-scrollbar{display:none}
   .turn output{min-width:4.6em;padding:0 8px;text-align:center;font-weight:600;font-size:max(13px,min(.9375rem,17px));font-variant-numeric:tabular-nums;white-space:nowrap}
   @media(max-width:345px){.tools .icon{width:37px}.turn output{min-width:3.9em;padding:0 3px;font-size:14px}:is(.paged,.sc) #utop{margin-left:3px;padding:0 7px}}
   #bsaved b{top:2px;right:0;min-width:18px;height:18px;line-height:18px;padding:0 4px}
-  .toast{bottom:calc(56px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(52px + var(--low))}
   .up{display:none}
   .pages{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
   .pages::-webkit-scrollbar{display:none}
@@ -699,8 +700,8 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes rise{0%{transform:translateY(10px);opacity:0}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20270101210523">
-<link rel="stylesheet" href="reader.css?v=20270101210523">
+<link rel="stylesheet" href="tiles.css?v=20270101212325">
+<link rel="stylesheet" href="reader.css?v=20270101212325">
 </head>
 <body class="paint">
 <div id="app">
@@ -708,7 +709,6 @@ dialog.see::-webkit-scrollbar{display:none}
     <h1>Kopi Talk</h1>
     <div class="seg views desk2" id="views" role="group" aria-label="View"></div>
     <button class="upd" id="upd" data-tip="Check for new stories now. Key: R" aria-label="Check for new stories"><span id="updt">Getting the news</span><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
-    <span class="cbar" id="cbar"></span>
   </header>
   <nav class="wall" id="wall" aria-label="Choose a site"></nav>
   <main>
@@ -1241,13 +1241,14 @@ function go(v){
 /* The row of topics. Numbers are stories in the chosen site; topics with none are left out. */
 function drawTopics(){
   const el=$('#topics'), fresh=newOnes().length, P=phone.matches; $('#bsaved b').textContent=saved.length||'';
-  const cat=`<button class="catch" data-catch data-tip="${fresh?'Only what is new, one story at a time, biggest first. Key: C':'Nothing new since you last looked'}" aria-label="Quick catch-up, ${fresh} new">${fresh?PLAY:''}${fresh?'Catch up':'Caught up'}${fresh?` <small>${fresh}</small>`:''}</button>`;
-  $('#cbar').innerHTML=P?cat:''; // on the phone it lives in the title bar, and Saved in the bottom bar
+  const cat=`<button class="catch" data-catch data-tip="${fresh?'Only what is new, one story at a time, biggest first. Key: C':'Nothing new since you last looked'}" aria-label="Quick catch-up, ${fresh} new">${fresh?PLAY:''}<span>${fresh?'Catch up':'Caught up'}</span>${fresh&&!P?` <small>${fresh}</small>`:''}</button>`;
   if(view==='saved'||view==='search'){el.innerHTML=view==='saved'?`<button data-home>${ARW[0]}All stories</button>`:'';return}
   const was=topic, n={}; topic=''; for(const it of items(view)){const k=topicOf[it[0].id]; n[k]=(n[k]||0)+1} topic=was;
   if(P){
     const on=!!view&&view!=='all', now=fresher(items(view)), t=TOPICS.find(x=>x[0]===topic)[1];
-    el.innerHTML=`<button class="pk c-${view}${on?' on':''}" data-which aria-label="Site: ${esc(on?FULL[view]:'all your sites')}, ${now} new. Change"><span>${on?esc(SHORT[view]):'All sites'}</span>${now?`<small>${now}</small>`:''}${DOWN}</button><button class="pk${topic?' on':''}"${topic?' style="--c:var(--on);--ci:var(--on-ink)"':''} data-topics aria-label="Topic: ${topic?t:'all'}. Change"><span>${topic?t:'All topics'}</span>${DOWN}</button>`;
+    el.innerHTML=`<button class="pk c-${view}${on?' on':''}" data-which aria-label="Site: ${esc(on?FULL[view]:'all your sites')}, ${now} new. Change"><span>${on?esc(SHORT[view]):'All sites'}</span>${now?`<small>${now}</small>`:''}${DOWN}</button><button class="pk${topic?' on':''}"${topic?' style="--c:var(--on);--ci:var(--on-ink)"':''} data-topics aria-label="Topic: ${topic?t:'all'}. Change"><span>${topic?t:'All topics'}</span>${DOWN}</button>`+cat; // its number would only repeat the one on All sites
+    const cut=()=>[...el.querySelectorAll('.pk span')].some(s=>s.scrollWidth>s.clientWidth); el.classList.remove('t1','t2');
+    if(cut()) el.classList.add('t1'); if(cut()) el.classList.add('t2'); // names stay whole: the number goes first, then the words Catch up
     return}
   const left=el.scrollLeft;
   el.innerHTML=cat+(saved.length?`<button class="svd" data-savedgo data-tip="Stories you saved for later, kept on this device" aria-label="Saved for later, ${saved.length}">${BM}Saved <small>${saved.length}</small></button>`:'')+
@@ -1834,9 +1835,13 @@ document.addEventListener('pointermove',e=>{
   pic.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*k*2+'deg'); pic.style.setProperty('--rx',-((e.clientY-b.top)/b.height-.5)*k+'deg'); pic.style.setProperty('--rz','1.03');
 },{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>over=false);
+/* The time of the last gathering: in the title row on the computer, in the bottom bar on the phone. */
+function seat(){if(phone.matches) $('#utop').before($('#upd')); else $('.bar').append($('#upd'))}
+seat();
 function up(){
-  $('#up').hidden=phone.matches||inScene()||scrollY<900;
+  const was=$('#utop').hidden; $('#up').hidden=phone.matches||inScene()||scrollY<900;
   $('#utop').hidden=!phone.matches||!(inScene()?Tiles.page.n>1:body.classList.contains('paged')?page>0:scrollY>innerHeight*.7);
+  if($('#utop').hidden!==was) status(); // more or less room for the time
 }
 $('#utop').onclick=()=>{
   hold=Date.now(); const how=set.move==='off'?'instant':'smooth';
@@ -1849,7 +1854,7 @@ let rt, wide=innerWidth, tall=innerHeight;
 addEventListener('resize',()=>{clearTimeout(rt); rt=setTimeout(()=>{
   if(innerWidth===wide&&(Math.abs(innerHeight-tall)<3||document.activeElement?.matches('input'))) return; // keyboard opening is not a new screen
   wide=innerWidth; tall=innerHeight; render()},120)});
-phone.addEventListener('change',()=>{$('#wall').innerHTML='';render()});
+phone.addEventListener('change',()=>{$('#wall').innerHTML='';seat();render()});
 
 /* ---------- start ---------- */
 useSites(); apply(); drawViews(); drawWall(); body.classList.toggle('sc',inScene()); body.dataset.sc=inScene()?set.scene:'';
@@ -1859,7 +1864,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20270101210523"></script>
-<script src="reader.js?v=20270101210523"></script>
+<script src="tiles.js?v=20270101212325"></script>
+<script src="reader.js?v=20270101212325"></script>
 </body>
 </html>
