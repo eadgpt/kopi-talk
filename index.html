@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Kopi Talk">
 <meta name="theme-color" content="#434a55">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap">
 <script>
@@ -326,21 +326,8 @@ dialog.see::-webkit-scrollbar{display:none}
   .cbar .catch::after{content:"";position:absolute;inset:-6px -4px}
   .cbar .catch svg{width:15px;height:15px}
   .cbar small{font-size:inherit;font-variant-numeric:tabular-nums}
-  /* sites, then topics: two slim rows that slide sideways and fade out at the edge */
-  .wall,.topics{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 26px 0 8px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
-  .wall::-webkit-scrollbar,.topics::-webkit-scrollbar{display:none}
-  .wall{order:1;display:flex;align-items:center;gap:2px;height:max(34px,min(2.125rem,42px));flex:none}
-  .wall button{flex:none;display:flex;align-items:center;gap:6px;height:max(28px,min(1.75rem,36px));padding:0 9px;border-radius:9px;background:none;color:var(--ink);overflow:visible}
-  .wall button::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
-  .wall button::after{content:"";position:absolute;inset:-4px 0}
-  .wall .c-all::before,.wall [aria-pressed=true]::before{display:none}
-  .wall .nm,.wall .n{font-size:max(13px,min(.9375rem,18px));font-weight:500;line-height:1;letter-spacing:0}
-  .wall .n{color:var(--soft)}
-  .wall .n[data-to="0"]{display:none}
-  .wall .lights{display:none}
-  .wall [aria-pressed=true]{background:var(--c);color:var(--ci)}
-  .wall [aria-pressed=true] .nm{font-weight:600}
-  .wall [aria-pressed=true] .n{color:inherit}
+  /* one row: which site, which topic. Each opens a panel with every choice in view */
+  .wall{display:none}
   main{order:2;flex:1;min-height:0;display:flex;flex-direction:column}
   .extra{flex:none}
   .extra>*{margin:10px 16px 0}
@@ -351,13 +338,14 @@ dialog.see::-webkit-scrollbar{display:none}
   .find:focus-within{outline:2px solid var(--on)}
   .find .icon{width:40px;height:36px}
   .find .icon svg{width:20px;height:20px}
-  .topics{align-items:center;gap:0;height:max(32px,min(2rem,40px));margin-bottom:2px}
-  .topics button,.sc .topics button{min-height:28px;padding:0 9px;gap:5px;border-radius:9px;background:none;box-shadow:none;color:var(--soft);font-size:max(13px,min(.9375rem,18px))}
-  .topics small{display:none}
-  .topics [aria-pressed=true],.sc .topics [aria-pressed=true]{background:none!important;color:var(--ink)}
-  .topics [aria-pressed=true]::before{content:"";position:absolute;left:9px;right:9px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--on)}
-  .topics [data-home],.sc .topics [data-which]{background:var(--fill);color:var(--ink);margin:0 4px}
-  .topics [data-which] svg{width:16px;height:16px;margin-right:-3px}
+  .topics{gap:6px;padding:1px 10px 7px;order:0}
+  .topics button,.sc .topics button{flex:0 1 auto;min-width:0;height:max(34px,min(2.125rem,42px));min-height:0;padding:0 10px 0 12px;gap:7px;border-radius:10px;background:var(--fill);box-shadow:none;color:var(--ink);font-size:max(14px,min(.9375rem,18px,4.3vw));font-weight:600}
+  .topics .pk{flex:1 1 auto!important}
+  .topics .pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .topics .pk small{font-size:inherit;font-weight:500}
+  .topics .pk svg{width:16px;height:16px;margin-left:auto;flex:none;opacity:.75}
+  .topics .pk.on,.sc .topics .pk.on{background:var(--c);color:var(--ci)}
+  .topics .pk.on small{color:inherit}
   .bin{display:none!important}
   [data-ids]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   [data-ids] .go{-webkit-user-drag:none}
@@ -365,6 +353,13 @@ dialog.see::-webkit-scrollbar{display:none}
   #list{flex:1;min-height:0;position:relative}
   .tools{order:3;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px env(safe-area-inset-bottom) 10px;border-top:1px solid var(--line);background:var(--bg);position:sticky;bottom:0;z-index:var(--z-bar)}
   .tools>div{display:flex;align-items:center}
+  .turn{display:flex;align-items:center}
+  body:not(.paged):not(.sc) .turn{display:none}
+  #utop{display:flex;align-items:center;gap:6px;height:max(32px,min(2rem,38px));padding:0 14px 0 10px;border-radius:10px;background:var(--fill);font-size:max(14px,min(.9375rem,17px));font-weight:600;position:relative;animation:rise .25s var(--out)}
+  #utop::after{content:"";position:absolute;inset:-6px -4px}
+  #utop svg{width:18px;height:18px}
+  :is(.paged,.sc) #utop{margin-left:6px;padding:0 9px}
+  :is(.paged,.sc) #utop span{display:none}
   .tools .icon{width:42px;height:44px}
   .tools .icon svg{width:23px;height:23px}
   .tools .icon[aria-pressed=true]{background:none;color:var(--on)}
@@ -372,6 +367,7 @@ dialog.see::-webkit-scrollbar{display:none}
   .turn .icon::after{content:"";position:absolute;inset:-7px -2px}
   .turn .icon:disabled{opacity:.4;cursor:default}
   .turn output{min-width:4.6em;padding:0 8px;text-align:center;font-weight:600;font-size:max(13px,min(.9375rem,17px));font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media(max-width:345px){.tools .icon{width:37px}.turn output{min-width:3.9em;padding:0 3px;font-size:14px}:is(.paged,.sc) #utop{margin-left:3px;padding:0 7px}}
   #bsaved b{top:2px;right:0;min-width:18px;height:18px;line-height:18px;padding:0 4px}
   .toast{bottom:calc(56px + env(safe-area-inset-bottom))}
   .up{display:none}
@@ -403,6 +399,7 @@ dialog.see::-webkit-scrollbar{display:none}
   .row.noart:not(.lead) .meta>:not(.by,.tags){flex:none}
   .row:not(.lead) .meta>.tags{flex:0 1 auto;min-width:0;flex-wrap:nowrap}
   .row:not(.lead) .tag.from{flex:0 1 auto;min-width:0}
+  .row.noart:not(.lead) .meta>.tags:has(+.by){flex:none}
   .row.noart:not(.lead) .by{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .row.noart:not(.lead) .keep{grid-area:1/2;margin:-3px 0}
   .row.noart:not(.lead) .keep:not([aria-pressed=true]){background:none;color:var(--soft)}
@@ -479,9 +476,9 @@ dialog.see::-webkit-scrollbar{display:none}
   .see .sh{padding:7px 4px 5px 12px;gap:4px}
   .see .sb{padding:0 14px 8px}
   .see .set{min-height:max(37px,min(2.3125rem,46px));gap:10px}
-  .see .set>span,.see label{font-size:max(14px,min(.9375rem,19px))}
+  .see .set>span,.see label{font-size:max(14px,min(.9375rem,19px,4.7vw))}
   .see .seg{padding:2px;border-radius:10px}
-  .see .seg button{min-height:max(28px,min(1.75rem,36px));min-width:36px;padding:0 min(.65rem,11px);font-size:max(13.5px,min(.9375rem,17px))}
+  .see .seg button{min-height:max(28px,min(1.75rem,36px));min-width:36px;padding:0 min(.65rem,11px,2.7vw);font-size:max(13.5px,min(.9375rem,17px,4.3vw))}
   .see .seg button::after{inset:-6px 0}
   .see .seg [aria-pressed=true]::before{border-radius:8px}
   .see .size button{padding:0 min(.7rem,12px)}
@@ -494,6 +491,17 @@ dialog.see::-webkit-scrollbar{display:none}
   .see .tall input{flex:1;width:0;height:32px;margin:0;border-radius:9px;font-size:16px;padding:0 .6rem}
   .see .tall small{flex-basis:100%;margin-top:-4px;font-size:max(13px,min(.875rem,17px))}
   .see small:empty{display:none}
+  .see .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(max(9.5rem,165px),calc(50% - 3px)),1fr));gap:6px;padding:2px 0 6px}
+  .pgrid button{display:flex;align-items:center;gap:min(9px,1.9vw);min-width:0;min-height:max(44px,min(2.75rem,54px));padding:4px min(12px,2.6vw);border-radius:11px;background:var(--fill);font-size:max(14px,min(1rem,19px,4.5vw));font-weight:600;line-height:1.15}
+  .pgrid button:active{background:var(--press)}
+  .pgrid i{width:11px;height:11px;border-radius:3px;background:var(--c);flex:none}
+  .pgrid span{flex:1;min-width:0}
+  .pgrid b{font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+  .pgrid small{display:block;font-size:max(13px,min(.875rem,16px));font-weight:400;color:var(--soft)}
+  .pgrid .full{grid-column:1/-1}
+  .pgrid [aria-pressed=true]{background:var(--c,var(--on));color:var(--ci,var(--on-ink))}
+  .pgrid [aria-pressed=true] :is(b,small){color:inherit}
+  .pgrid [aria-pressed=true] i{background:var(--ci)}
   .see .pill{min-height:36px;margin-top:5px;font-size:max(14px,min(.9375rem,18px))}
   .faces button{min-height:38px}
   .blank{padding:24px 24px;height:100%}
@@ -558,7 +566,7 @@ dialog.see::-webkit-scrollbar{display:none}
   .bar .upd{margin-right:auto}
   .tools{position:fixed;right:calc(var(--e) - 8px);top:12px;z-index:calc(var(--z-bar) + 1)}
   .tools>div{display:flex;gap:4px}
-  .tools>.turn{display:none}
+  .tools>.left{display:none}
   .up{position:fixed;right:32px;bottom:28px;background:var(--ink)!important;color:var(--bg);width:56px;height:56px}
   main{padding:4px var(--e) 80px;width:100%}
   .topics{flex-wrap:wrap;margin-bottom:var(--tm);gap:5px}
@@ -688,10 +696,11 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(36px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{0%{transform:scale(.6)}}
+@keyframes rise{0%{transform:translateY(10px);opacity:0}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20270101013540">
-<link rel="stylesheet" href="reader.css?v=20270101013540">
+<link rel="stylesheet" href="tiles.css?v=20270101205452">
+<link rel="stylesheet" href="reader.css?v=20270101205452">
 </head>
 <body class="paint">
 <div id="app">
@@ -709,7 +718,7 @@ dialog.see::-webkit-scrollbar{display:none}
     <div id="list" aria-live="off"></div>
   </main>
   <div class="tools">
-    <div class="turn"><button class="icon" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><output id="where"></output><button class="icon" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="left"><div class="turn"><button class="icon" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><output id="where"></output><button class="icon" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><button id="utop" aria-label="Back to the top" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5m-6.5 6L12 5l6.5 6"/></svg><span>Top</span></button></div>
     <div>
       <button class="icon" id="bsearch" aria-label="Search" data-tip="Search headlines. Key: /" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
       <button class="icon" id="bsaved" aria-label="Saved stories" data-tip="Stories you saved for later. Key: S" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4.6-6 4.6z"/></svg><b></b></button>
@@ -996,7 +1005,7 @@ function row(it,lead){
   const here=inside(it), go=many?`<button class="go" data-many>${esc(s.h)}</button>`:`<a class="go" draggable="false" href="${safe(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.h)}</a>`;
   return `<article class="row${lead?' lead':''}${many?'':' solo'}${art?'':' noart c-'+s.s}${itOpened(it)?' opened':''}" data-ids="${it.map(x=>x.id).join(' ')}">
 <div class="pic c-${s.s}">${art||tile}</div>
-<div class="txt"><div class="meta">${it.some(isNew)&&!first?'<span class="new" data-tip="Arrived since your last visit">New</span>':''}<span class="tags">${tagsHTML(it)}</span>${by}<time data-t="${when(it)}" data-tip="${posted(when(it))}">${ago(when(it))}</time>${here||many?'':`<span class="leaves" role="img" aria-label="Opens on its own site" data-tip="Opens in a new tab. This site can’t be read inside Kopi Talk">${OUT}</span>`}</div>
+<div class="txt"><div class="meta">${it.some(isNew)&&!first?'<span class="new" data-tip="Arrived since your last visit">New</span>':''}<span class="tags">${tagsHTML(it)}</span>${by}<time data-t="${when(it)}" data-tip="${posted(when(it))}">${ago(when(it))}</time>${here||many||away()?'':`<span class="leaves" role="img" aria-label="Opens on its own site" data-tip="Opens in a new tab. This site can’t be read inside Kopi Talk">${OUT}</span>`}</div>
 <h3>${go}</h3>${s.d&&lead?`<p class="dek">${esc(s.d)}</p>`:''}</div>
 ${saveTag(it)}${view==='saved'?'':`<button class="icon bin" aria-label="Hide this story" data-tip="Hide this story. You can undo it">${EYE}</button>`}</article>`;
 }
@@ -1096,13 +1105,14 @@ function pickScene(k){
 }
 const ABOUT={front:'Every story on tiles, one wall at a time.'};
 function drawWall(){
+  if(phone.matches) return; // the phone has two buttons instead, see drawTopics
   let digits=1; const w=$('#wall'), make=w.children.length!==SITES.length; if(make){w.innerHTML=''; w.style.setProperty('--n',SITES.length); w.classList.toggle('many',SITES.length>6)}
-  w.classList.toggle('thin',!phone.matches&&(set.wall==='top'?SITES.length>9:(innerHeight-50)/SITES.length<44*Math.max(1,set.size))); // many sites: low floors, name and number on one line
+  w.classList.toggle('thin',set.wall==='top'?SITES.length>9:(innerHeight-50)/SITES.length<44*Math.max(1,set.size)); // many sites: low floors, name and number on one line
   SITES.forEach(([k,name],i)=>{
     let b=w.children[i];
     if(make){b=document.createElement('button');b.className='c-'+k;b.dataset.site=k;b.style.setProperty('--i',i);
       b.innerHTML=`<span class="n">0</span><span class="nm">${esc(name)}</span><span class="lights" aria-hidden="true"></span>`;
-      if(phone.matches) b.append(b.firstChild); w.append(b)}
+      w.append(b)}
     const list=data?items(k):[], n=list.filter(it=>it.some(isNew)&&!itOpened(it)).length, el=b.querySelector('.n');
     count(el,n); b.setAttribute('aria-pressed',view===k);
     b.setAttribute('aria-label',`${k==='all'?'All your sites':FULL[k]}, ${n} new`);
@@ -1110,7 +1120,7 @@ function drawWall(){
     if(k!=='all') b.querySelector('.lights').innerHTML=list.map(it=>`<i class="${itOpened(it)?'off':''}"></i>`).join('');
     digits=Math.max(digits,String(n).length);
   });
-  if(phone.matches||set.wall!=='slim') return; // the slim block is only as wide as its longest name
+  if(set.wall!=='slim') return; // the slim block is only as wide as its longest name
   const line=document.createRange(), thin=w.classList.contains('thin'), num=thin?digits*parseFloat(getComputedStyle(w.querySelector('.n')).fontSize)*.66+8:0;
   const names=[...w.querySelectorAll('.nm')].map(e=>{line.selectNodeContents(e); return line.getBoundingClientRect().width});
   root.style.setProperty('--fw',Math.min(200,Math.ceil(Math.max(44,...names)+num+18))+'px');
@@ -1153,7 +1163,7 @@ function render(swap){
   setMutes(); drawWall(); drawTopics(); status(); extra();
   $('#bsearch').setAttribute('aria-pressed',view==='search'); $('#bsaved').setAttribute('aria-pressed',view==='saved');
   drawViews(); const sc=inScene(); body.classList.toggle('sc',sc); body.dataset.sc=sc?set.scene:''; $('#scene').hidden=!sc;
-  if(sc){body.classList.remove('paged'); $('#list').innerHTML=''; $('.turn').style.visibility=''; Tiles.draw(swap); $('#up').hidden=true; return}
+  if(sc){body.classList.remove('paged'); $('#list').innerHTML=''; $('.turn').style.visibility=''; Tiles.draw(swap); up(); return}
   Tiles.stop();
   const paged=phone.matches&&set.turn;
   body.classList.toggle('paged',paged);
@@ -1208,6 +1218,7 @@ function cube(p){
 /* The walls of tiles count as the first pages, so one swipe carries on from the tiles into the list. */
 const pageAt=()=>page, walls=()=>!inScene()&&body.classList.contains('paged')&&$('.pages .tiles')?Tiles.top.size-1:0;
 function mark(){
+  up();
   if(inScene()){const p=Tiles.page; $('#where').textContent=p.size?`${p.n+1} of ${p.size}`:''; $('#prev').disabled=!p.n; $('#next').disabled=p.n>=p.size-1; return}
   const more=Math.max(0,walls()), n=($('.pages')?.children.length||0)+more, i=page?page+more:more?Tiles.top.n:0;
   $('#where').textContent=n?`${i+1} of ${n}`:''; $('#prev').disabled=i<=0; $('#next').disabled=i>=n-1;
@@ -1224,9 +1235,7 @@ function go(v){
   at=0; hold=Date.now(); document.querySelectorAll('.wall button').forEach(b=>{b.classList.toggle('turned',b.dataset.site===v)});
   view=v; page=0; toastEl.innerHTML=''; if(v!=='search') q=''; $('#extra').innerHTML=''; scrollTo(0,0); render(true);
   if(v==='search') $('#q').focus();
-  if(phone.matches) centre($('#wall'),$('#wall [aria-pressed=true]'));
 }
-const centre=(row,b)=>b&&row.scrollTo({left:b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:set.move==='off'?'instant':'smooth'});
 
 
 /* The row of topics. Numbers are stories in the chosen site; topics with none are left out. */
@@ -1236,14 +1245,27 @@ function drawTopics(){
   $('#cbar').innerHTML=P?cat:''; // on the phone it lives in the title bar, and Saved in the bottom bar
   if(view==='saved'||view==='search'){el.innerHTML=view==='saved'?`<button data-home>${ARW[0]}All stories</button>`:'';return}
   const was=topic, n={}; topic=''; for(const it of items(view)){const k=topicOf[it[0].id]; n[k]=(n[k]||0)+1} topic=was;
+  if(P){
+    const on=!!view&&view!=='all', now=fresher(items(view)), t=TOPICS.find(x=>x[0]===topic)[1];
+    el.innerHTML=`<button class="pk c-${view}${on?' on':''}" data-which aria-label="Site: ${esc(on?FULL[view]:'all your sites')}, ${now} new. Change"><span>${on?esc(SHORT[view]):'All sites'}</span>${now?`<small>${now}</small>`:''}${DOWN}</button><button class="pk${topic?' on':''}"${topic?' style="--c:var(--on);--ci:var(--on-ink)"':''} data-topics aria-label="Topic: ${topic?t:'all'}. Change"><span>${topic?t:'All topics'}</span>${DOWN}</button>`;
+    return}
   const left=el.scrollLeft;
-  el.innerHTML=(P?'':cat)+(saved.length&&!P?`<button class="svd" data-savedgo data-tip="Stories you saved for later, kept on this device" aria-label="Saved for later, ${saved.length}">${BM}Saved <small>${saved.length}</small></button>`:'')+
-    (inScene()?`<button data-which aria-label="Choose a site">${view==='all'?'All sites':esc(SITES.find(x=>x[0]===view)[1])}${NEXT.replace('M9 5l7 7-7 7','M5 9l7 7 7-7')}</button>`:'')+TOPICS.filter(([k])=>!k||n[k]||k===topic).map(([k,name])=>`<button data-topic="${k}" aria-pressed="${k===topic}">${name}${k?` <small>${n[k]||0}</small>`:''}</button>`).join('');
+  el.innerHTML=cat+(saved.length?`<button class="svd" data-savedgo data-tip="Stories you saved for later, kept on this device" aria-label="Saved for later, ${saved.length}">${BM}Saved <small>${saved.length}</small></button>`:'')+
+    (inScene()?`<button data-which aria-label="Choose a site">${view==='all'?'All sites':esc(SITES.find(x=>x[0]===view)[1])}${DOWN}</button>`:'')+TOPICS.filter(([k])=>!k||n[k]||k===topic).map(([k,name])=>`<button data-topic="${k}" aria-pressed="${k===topic}">${name}${k?` <small>${n[k]||0}</small>`:''}</button>`).join('');
   el.scrollLeft=left;
+}
+const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>', fresher=l=>l.filter(it=>it.some(isNew)&&!itOpened(it)).length;
+/* Phone: every site, or every topic, in one panel. The number is how many new stories are in there. */
+function pickSite(){
+  sheet('Show stories from',`<div class="pgrid">${SITES.map(([k,n])=>{const c=fresher(items(k)); return `<button data-pick="${k}" class="c-${k}${k==='all'?' full':''}" aria-pressed="${view===k}"><i></i><span>${esc(n)}</span>${c?`<b>${c}</b>`:''}</button>`}).join('')}</div><button class="pill" data-sites>Add or remove sites</button>`,'see');
+}
+function pickAbout(){
+  const was=topic, n={}, all={}; topic=''; for(const it of items(view)){const k=topicOf[it[0].id]; all[k]=1; if(it.some(isNew)&&!itOpened(it)){n[k]=(n[k]||0)+1; n['']=(n['']||0)+1}} topic=was;
+  sheet('Show stories about',`<div class="pgrid">${TOPICS.filter(([k])=>!k||all[k]||k===topic).map(([k,name])=>`<button data-about="${k}"${k?'':' class="full"'} aria-pressed="${k===topic}"><span>${k?name:'All topics'}</span>${n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</div>`,'see');
 }
 function pickTopic(k){
   topic=k===topic?'':k; page=0; at=0; hold=Date.now(); if(view==='saved'||view==='search') view='all'; scrollTo(0,0); render(true);
-  const b=$(`#topics [data-topic="${topic}"]`), t=$('#topics'); b.focus({preventScroll:true});
+  const b=$(`#topics [data-topic="${topic}"]`), t=$('#topics'); if(!b) return; b.focus({preventScroll:true});
   t.scrollTo({left:b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:set.move==='off'?'instant':'smooth'});
 }
 
@@ -1370,6 +1392,30 @@ function unreadAll(){
   const was=opened, seen=glimpsed, put2=(o,g)=>{opened=o; glimpsed=g; put('vd_open',o); put('vd_glimpse',g);
     document.querySelectorAll('[data-ids]').forEach(r=>r.classList.toggle('opened',r.dataset.ids.split(' ').some(i=>o[i]))); render(); if(dlg.open) settings(true)};
   put2({},{}); toast('All stories marked unread','Undo',()=>put2(was,seen));
+}
+/* On an iPhone, a page saved to the Home Screen can't use the ad blocker of the browser you like. So sites open in that browser itself:
+   each one has its own kind of address that starts it. Stories that come as plain words have no ads and can stay here. */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1, HOMESCREEN=navigator.standalone===true;
+const APPS={brave:['Brave',u=>'brave://open-url?url='+encodeURIComponent(u)],safari:['Safari',u=>'x-safari-'+u],chrome:['Chrome',u=>u.replace(/^http/,'googlechrome')],
+  firefox:['Firefox',u=>'firefox://open-url?url='+encodeURIComponent(u)],edge:['Edge',u=>'microsoft-edge-'+u],duck:['DuckDuckGo',u=>'ddgQuickLink://'+u]};
+const unasked=()=>IOS&&HOMESCREEN&&!set.app, away=()=>unasked()||IOS&&!!APPS[set.app], appName=()=>APPS[set.app]?.[0]||'your browser';
+let asked='', left=0;
+function pickApp(url=''){
+  asked=url;
+  sheet('Open stories in',`<p class="say">Pick the browser you use on this ${/iPhone/.test(navigator.userAgent)?'iPhone':'iPad'}. Stories open there, where its ad blocker works.</p><div class="pgrid">${Object.entries(APPS).map(([k,[n]])=>`<button data-app="${k}" aria-pressed="${set.app===k}"><span>${n}</span></button>`).join('')}<button class="full" data-app="here" aria-pressed="${set.app==='here'||!set.app&&!HOMESCREEN}"><span>Stay inside Kopi Talk<small>Ads will show on most sites</small></span></button></div>`,'see');
+}
+function launch(url){
+  clearTimeout(left); const [name,to]=APPS[set.app];
+  left=setTimeout(()=>{if(!document.hidden) toast(`${name} didn’t open`,'Open here',()=>window.open(url,'_blank','noopener'),true)},3000);
+  location.href=to(url);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&left){clearTimeout(left); left=0; toastEl.innerHTML=''}});
+function chooseApp(k){
+  const url=asked, back=!url; asked=''; set.app=k; put('vd_set',set);
+  if(back){render(); stab='news'; return settings(true)}
+  dlg.close(); render();
+  if(k!=='here') return launch(url);
+  const s=data.stories.find(x=>x.u===url); s&&inside([s])?readStory([[s]],0):window.open(url,'_blank','noopener');
 }
 const find=id=>data?.stories.find(s=>s.id===id)||saved.find(s=>s.id===id);
 function choose(ids){
@@ -1558,7 +1604,7 @@ function settings(stay){
   const y=dlg.scrollTop, hid=data?data.stories.filter(s=>onSites.has(s.s)&&muted(s)).length:0, A=[11,12.5,14.5,17,20,23];
   if(!stay) stab='layout';
   dlg.className='see'; dlg.setAttribute('aria-label','Settings');
-  const P=phone.matches, reading=line('Read stories',seg('read',[['here','Here'],['site','On their site']]))+line('Open on',seg('start',[['front','This view'],['catch','Catch-up']]));
+  const P=phone.matches, reading=(IOS?line('Open stories in',`<button class="open" data-apps>${APPS[set.app]?.[0]||(HOMESCREEN&&!set.app?'Pick one':'Kopi Talk')}${NEXT}</button>`):'')+(IOS&&APPS[set.app]?line('If it has no ads',seg('read',[['here','Kopi Talk'],['site',appName()]])):line('Read stories',seg('read',[['here','Here'],['site','On their site']])))+line('Open on',seg('start',[['front','This view'],['catch','Catch-up']]));
   dlg.innerHTML=`<div class="sh"><div class="seg tabs" role="group" aria-label="Settings">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${stab===k}">${l}</button>`).join('')}</div><button class="icon" data-shut aria-label="Close">${XX}</button></div>
   <div class="sb">
   <div class="tab" data-p="layout">
@@ -1606,13 +1652,14 @@ function help(){
   <p><b>Catch up</b> shows only what is new, one story at a time, biggest first. ${phone.matches?'Swipe sideways or tap Next.':'Click Next or use the arrow keys.'}</p>
   <p><b>Topics</b> are sorted by the words in each headline, so a few land in the wrong place. What fits nowhere goes under Everyday.</p>
   <p><b>Hiding a story.</b> Open it and ${phone.matches?'tap':'click'} the crossed-out eye. To get hidden stories back, open Settings, then News.</p>
-  <p><b>List</b> has five layouts of its own in Settings. ${phone.matches?'The names along the top pick a site. The number':'The coloured block picks a site and its number'} is how many new stories you haven’t opened.</p>
+  <p><b>List</b> has five layouts of its own in Settings. ${phone.matches?'The two buttons at the top pick a site and a topic. The number':'The coloured block picks a site and its number'} is how many new stories you haven’t opened.</p>
   ${phone.matches||set.wall!=='wide'?'':'<p><b>The small windows</b> <span class="lamps"><i></i><i></i><i></i><i></i></span> are that site’s stories from the last 2 days. Lit means you haven’t opened it. Dark means you have.</p>'}
   <p><b>Stories you have read</b> turn faint. To make them all look unread again, open Settings, then News, then Mark all unread.</p>
   <p><b>New</b> means it arrived after your last visit. Clear New removes the marks. Being away for 30 minutes starts a new visit.</p>
   <p><b>On more than one site.</b> When your sites cover the same thing, they are joined into one. ${phone.matches?'Tap':'Click'} it to pick whose version to read. The matching is done by comparing words, so it can be wrong now and then.</p>
   <p><b>Save</b>${phone.matches?', the little ribbon,':''} on any story keeps it for later, even after it has left the list. Find them all under ${phone.matches?'the ribbon at the bottom':'Saved at the top'}. They are kept on this device. Your phone and computer keep separate lists.</p>
   <p><b>Reading here.</b> Some sites hand out their words, so you get a clean page in your own letters. Others let their real page open in the panel. A few allow neither: those carry a small arrow and open on their own site. Nothing you read is stored.</p>
+  ${IOS?'<p><b>Ads.</b> Settings, News, Open stories in. Pick your usual browser and its ad blocker works on the stories. Stories that come as plain words have no ads, so they open here.</p>':''}
   <p><b>Google News</b> shows the general Singapore front page, not your own picks. It gives no photos, so they are looked up where the publisher can be matched.</p>
   <p><b>Fresh headlines</b> are gathered about every 30 minutes and kept for 2 days, longer for blogs that post less often. Photos are shrunk by images.weserv.nl, a free service, to save your data.</p>
   ${phone.matches?'':'<div class="keys" style="border-top:1px solid var(--line);padding-top:.9rem"><kbd>V</kbd><span>Next view</span><kbd>1</kbd><span>All sites, then 2 to 9 for each site</span><kbd>/</kbd><span>Search</span><kbd>← →</kbd><span>Turn the top stories</span><kbd>C</kbd><span>Catch up</span><kbd>S</kbd><span>Saved stories</span><kbd>R</kbd><span>Check for new stories</span></div>'}
@@ -1651,8 +1698,13 @@ document.addEventListener('click',e=>{
   if(on('[data-retry]')) return load(true);
   if(on('[data-help]')) return help();
   if(x=on('[data-scene]')){const inD=!!on('dialog'); pickScene(x.dataset.scene); if(inD) settings(true); return}
+  if(on('[data-which]')&&phone.matches) return pickSite();
+  if(on('[data-topics]')) return pickAbout();
+  if(x=on('[data-about]')){dlg.close(); if(x.dataset.about!==topic) pickTopic(x.dataset.about); return}
   if(on('[data-which]')) return sheet('Show stories from',`<div class="chips big">${SITES.map(([k,n])=>`<button data-pick="${k}" class="c-${k}" aria-pressed="${view===k}">${esc(n)}</button>`).join('')}</div>`,'see');
   if(x=on('[data-pick]')){dlg.close(); if(x.dataset.pick!==view) go(x.dataset.pick); return}
+  if(x=on('[data-app]')) return chooseApp(x.dataset.app);
+  if(on('[data-apps]')) return pickApp();
   if(on('[data-sites]')) return sitesPanel();
   if(on('[data-backnews]')){stab='news'; return settings(true)}
   if(x=on('[data-sitab]')){sitab=x.dataset.sitab; return sitesPanel()}
@@ -1679,6 +1731,11 @@ document.addEventListener('click',e=>{
     if(x.dataset.look||['top','view','by','cols','wall'].includes(x.dataset.set)){if(view!=='all'&&view.length!==2) view='all'; scrollTo(0,0)}
     render(true); settings(true); const nb=dlg.querySelector(key); nb?.focus({preventScroll:true}); if(old) glide(old,nb);
   }
+});
+/* Runs after the handler above: whatever it did not open here goes to the chosen browser. */
+document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[target=_blank]'); if(!a||e.defaultPrevented||!away()||!/^https?:/.test(a.href)) return;
+  e.preventDefault(); set.app?launch(a.href):pickApp(a.href);
 });
 $('#upd').onclick=()=>load(true);
 $('#prev').onclick=()=>inScene()?Tiles.turn(-1):turn(-1); $('#next').onclick=()=>inScene()?Tiles.turn(1):turn(1);
@@ -1736,7 +1793,16 @@ document.addEventListener('pointermove',e=>{
   pic.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*k*2+'deg'); pic.style.setProperty('--rx',-((e.clientY-b.top)/b.height-.5)*k+'deg'); pic.style.setProperty('--rz','1.03');
 },{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>over=false);
-function up(){$('#up').hidden=phone.matches||scrollY<900}
+function up(){
+  $('#up').hidden=phone.matches||inScene()||scrollY<900;
+  $('#utop').hidden=!phone.matches||!(inScene()?Tiles.page.n>1:body.classList.contains('paged')?page>0:scrollY>innerHeight*.7);
+}
+$('#utop').onclick=()=>{
+  hold=Date.now(); const how=set.move==='off'?'instant':'smooth';
+  if(inScene()) return Tiles.home();
+  const p=$('.pages'); if(!p) return scrollTo({top:0,behavior:how});
+  if(walls()>0) Tiles.top.first(); p.scrollTo({left:0,behavior:page>6?'instant':how});
+};
 addEventListener('scroll',up,{passive:true});
 let rt, wide=innerWidth, tall=innerHeight;
 addEventListener('resize',()=>{clearTimeout(rt); rt=setTimeout(()=>{
@@ -1752,7 +1818,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20270101013540"></script>
-<script src="reader.js?v=20270101013540"></script>
+<script src="tiles.js?v=20270101205452"></script>
+<script src="reader.js?v=20270101205452"></script>
 </body>
 </html>

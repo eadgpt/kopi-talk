@@ -9,7 +9,8 @@ const small=Tiles.small;
 const hostOf=u=>{try{return new URL(u).host}catch{return ''}};
 const waysOf=s=>set.mine.some(m=>m.k===s.s)?(set.mine.find(m=>m.k===s.s).via==='wp'?'t':''):data?.open?.[hostOf(s.u)]?.[0]||'';
 const bestOf=it=>it.find(s=>waysOf(s).includes('t'))||it.find(s=>waysOf(s).includes('f'))||it[0];
-const inside=it=>set.read!=='site'&&!!waysOf(bestOf(it));
+const here=s=>away()?waysOf(s).replace('f',''):waysOf(s); // with a browser chosen, a site's own page opens there, never in a frame
+const inside=it=>set.read!=='site'&&!!here(bestOf(it));
 
 let rg=null;                       // {list, i, s: the version shown}
 const texts=new Map();             // this visit only
@@ -24,20 +25,20 @@ function readStory(list,i,from,s){
   else rd.animate([{transform:full?`perspective(1600px) translateX(${b.width*.25}px) rotateY(-16deg)`:'translateX(40px)',opacity:0},{opacity:1,offset:.4},{transform:'none',opacity:1}],opt);
 }
 function showStory(d){
-  const it=rg.list[rg.i], s=rg.s, ways=waysOf(s), name=s.s==='gn'&&s.b?s.b:FULL[s.s];
+  const it=rg.list[rg.i], s=rg.s, ways=here(s), name=s.s==='gn'&&s.b?s.b:FULL[s.s];
   markOpened(it.map(x=>x.id));
   rd.firstElementChild.innerHTML=`<div class="rdh">
 <div class="rdv" role="group" aria-label="${it.length>1?'Whose version to read':'Site'}">${it.map(x=>it.length>1?`<button class="c-${x.s}" data-rdv="${x.id}" data-tip="Read how ${esc(FULL[x.s])} tells it" aria-pressed="${x===s}">${esc(SHORT[x.s])}</button>`:`<span class="c-${x.s}">${esc(name)}</span>`).join('')}</div>
 <div class="rdn"><button class="icon" data-rd="back" aria-label="Story before" data-tip="Story before. Key: ←" ${rg.i?'':'disabled'}>${ARW[0]}</button><button class="icon" data-rd="next" aria-label="Next story" data-tip="Next story. Key: →" ${rg.i<rg.list.length-1?'':'disabled'}>${ARW[1]}</button>${saveTag(it,'data-rd="save"')}<button class="icon" data-rd="hide" aria-label="Hide this story" data-tip="Hide this story. You can undo it">${EYE}</button><a class="pill" data-tip="Open this story on its own site, in a new tab" href="${safe(s.u)}" target="_blank" rel="noopener noreferrer">Open site ${OUT}</a></div>
-<button class="icon" data-rd="shut" aria-label="Close" data-tip="Close. Key: Esc">${XX}</button></div><div class="rdb" tabindex="-1"></div>`;
-  const box=rd.querySelector('.rdb'), here=rg;
+<button class="icon" data-rd="shut" aria-label="Close" data-tip="Close. Key: Esc">${XX}</button></div><div class="rdb" tabindex="-1"></div><button class="icon rdup" data-rd="top" aria-label="Back to the top" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5m-6.5 6L12 5l6.5 6"/></svg></button>`;
+  const box=rd.querySelector('.rdb'), now=rg; box.onscroll=()=>{const u=rd.querySelector('.rdup'); u.hidden=!phone.matches||box.scrollTop<box.clientHeight*.7};
   box.innerHTML=headHTML(it,s,name);
-  if(ways.includes('t')) words(s).then(w=>{if(rg!==here||rg.s!==s) return; const a=box.querySelector('.rt'); a.classList.remove('wait'); const p=a.querySelector('.rtb'), first=w.querySelector('img'), top=a.querySelector('.rth img');
+  if(ways.includes('t')) words(s).then(w=>{if(rg!==now||rg.s!==s) return; const a=box.querySelector('.rt'); a.classList.remove('wait'); const p=a.querySelector('.rtb'), first=w.querySelector('img'), top=a.querySelector('.rth img');
       if(first&&top&&!textBefore(w,first)&&sameShot(first.dataset.o,top.dataset.o)) (first.closest('figure')||first).remove();
       p.replaceChildren(w); a.insertAdjacentHTML('beforeend',`<p class="rtf">From <a href="${safe(s.u)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>, read live from its site.</p>`)})
-    .catch(()=>{if(rg===here&&rg.s===s) ways.includes('f')?frame(box,s,name):sorry(box,s,name,'The words could not be fetched just now.')});
+    .catch(()=>{if(rg===now&&rg.s===s) ways.includes('f')?frame(box,s,name):sorry(box,s,name,'The words could not be fetched just now.')});
   else if(ways.includes('f')) frame(box,s,name);
-  else sorry(box,s,name,`${name} does not let its pages open inside others.`);
+  else sorry(box,s,name,away()?`Opens in ${appName()}.`:`${name} does not let its pages open inside others.`);
   if(d&&set.move!=='off') box.animate([{transform:`translateX(${d*44}px)`,opacity:0},{transform:'none',opacity:1}],{duration:set.move==='full'?380:180,easing:'cubic-bezier(.16,1,.3,1)'});
   box.focus({preventScroll:true});
 }
@@ -100,6 +101,7 @@ rd.addEventListener('click',e=>{
   if(v){rg={...rg,s:it.find(x=>x.id===v.dataset.rdv)}; showStory(0); return rd.querySelector(`[data-rdv="${v.dataset.rdv}"]`).focus({preventScroll:true})}
   if(!b) return; const k=b.dataset.rd;
   if(k==='shut') return rd.close();
+  if(k==='top') return rd.querySelector('.rdb').scrollTo({top:0,behavior:set.move==='off'?'instant':'smooth'});
   if(k==='next'||k==='back') return rdStep(k==='next'?1:-1);
   if(k==='save') return toggleSave(it);
   if(k==='hide'){

@@ -105,7 +105,6 @@ body.sc{position:fixed;inset:0;overflow:hidden}
   .chips{gap:5px}
   .chips button{min-height:32px;padding:0 10px;border-radius:9px;font-size:max(14px,min(.9375rem,18px))}
   .chips.big button{min-height:38px;font-size:max(14px,min(1rem,19px))}
-  .sc .topics button{background:none;box-shadow:none}.sc .topics [data-which]{background:var(--fill)}
   .say{font-size:max(14px,min(.9375rem,18px));padding:0 0 6px}
   .sc .tools{position:absolute;left:0;right:0;bottom:0}
   #scene .press{left:8px;right:8px}
