@@ -18,7 +18,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap">
 <script>
+/* Layout and Look for a first visit: one set for computers, one for phones. Your own choices always win. */
+var START={scene:'list',start:'front',theme:'auto',font:'apple',thick:0,size:.82,read:'here',move:'soft',auto:true,turn:true,wall:'slim',top:'tiles',view:'cards',cols:5,by:'time',gap:'snug'};
+if(matchMedia('(max-width:859px)').matches) Object.assign(START,{size:.9,turn:false,view:'list',cols:0});
 try{var S0=JSON.parse(localStorage.vd_set||'{}'),R=document.documentElement;
+// Until 2 January 2027 everyone started with these. Visitors who never changed one of them get the new start, once.
+var OLD={scene:'list',start:'front',theme:'auto',font:'figtree',thick:1,size:1,read:'here',move:'full',auto:true,turn:true,wall:'slim',top:'tiles',view:'list',cols:0,by:'time',gap:'snug'};
+if(!(S0.v>=10)&&Object.keys(OLD).every(function(k){return S0[k]===undefined||S0[k]===OLD[k]})){Object.assign(S0,START,{v:10,face:'-apple-system,system-ui,"Segoe UI",Roboto,sans-serif',h:500,broad:false,css:''});localStorage.vd_set=JSON.stringify(S0)}
 R.dataset.theme=S0.theme==='light'||S0.theme==='dark'?S0.theme:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 R.style.setProperty('--fs',S0.size||1);R.dataset.wall=S0.wall||'slim';if(S0.face){R.style.setProperty('--face',S0.face);R.style.setProperty('--h',S0.h);R.dataset.font=S0.broad?'broad':'';if(S0.css){var L0=document.createElement('link');L0.rel='stylesheet';L0.href=S0.css;L0.dataset.f=S0.font;document.head.append(L0)}}R.dataset.d3=S0.move==='soft'||S0.move==='off'?'off':'on';R.dataset.motion=S0.move==='off'?'off':'on'}catch(e){}
 </script>
@@ -700,8 +706,8 @@ dialog.see::-webkit-scrollbar{display:none}
 @keyframes rise{0%{transform:translateY(10px);opacity:0}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="tiles.css?v=20270101220128">
-<link rel="stylesheet" href="reader.css?v=20270101220128">
+<link rel="stylesheet" href="tiles.css?v=20270102124442">
+<link rel="stylesheet" href="reader.css?v=20270102124442">
 </head>
 <body class="paint">
 <div id="app">
@@ -762,12 +768,11 @@ const toastEl=document.getElementById('toast'), dlg=$('#dlg'); dlg.addEventListe
 const OUT='<svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7M9 7h8v8"/></svg>', BM='<svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4.6-6 4.6z"/></svg>', XX='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', EYE='<svg viewBox="0 0 24 24"><path d="M10 6.3A9.6 9.6 0 0 1 12 6c5 0 8.3 4 9.5 6a16 16 0 0 1-2.6 3.2M6.4 7.8A15.600 15.600 0 0 0 2.500 12c1.200 2 4.500 6 9.500 6 1.600 0 3-.4 4.300-1M4 4l16 16"/></svg>';
 
 const SCENES=[['list','List'],['front','Front page']], VTIP={list:'Top stories, then everything in rows. Key: V',front:'Every story on big tiles that fill the screen. Key: V'};
-const LAYOUT={wall:'slim',top:'tiles',view:'list',cols:0,by:'time',gap:'snug'};
-let set={scene:'list',sites:FIVE,mine:[],start:'front',theme:'auto',font:'figtree',thick:1,size:1,read:'here',move:'full',auto:true,turn:true,hide:'',...LAYOUT,...get('vd_set',{})};
+let set={sites:FIVE,mine:[],hide:'',...START,...get('vd_set',{})}; // START is at the top of the page
 if(!(set.v>=7)){if(set.top==='ring') set.top='tiles'; set.scene='list'} // the tiles took over from the ring on 31 December
 if(!(set.v>=8)&&set.gap==='roomy') set.gap='snug'; // and the page moved closer together
 if(![0,3,4,5,6,8].includes(set.cols)) set.cols=0;
-set.v=9;
+set.v=10;
 /* Which sites are on, in your order. */
 const ownColour=n=>OWNC[n]||`oklch(${.45+n%3*.03} .07 ${Math.round(n*137.5%360)})`;
 function useSites(){
@@ -1926,7 +1931,7 @@ document.fonts?.ready.then(()=>{if(data){Tiles.stale(); render()}});
 setTimeout(()=>body.classList.remove('paint'),1400);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 </script>
-<script src="tiles.js?v=20270101220128"></script>
-<script src="reader.js?v=20270101220128"></script>
+<script src="tiles.js?v=20270102124442"></script>
+<script src="reader.js?v=20270102124442"></script>
 </body>
 </html>
